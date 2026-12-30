@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated": "2026-12-30T09:10:41.075Z",
+  "updated": "2026-12-30T10:08:59.693Z",
   "items": [
     {
       "id": "seed14",
@@ -8008,6 +8008,22 @@
         }
       ],
       "primary": "pmy9s7zkf2ds07"
+    },
+    {
+      "sales": [],
+      "supplier": "kamalawd",
+      "id": "item1798625339692ewv2t",
+      "category": "Other Items",
+      "name": "kamal",
+      "size": "m",
+      "unit": "",
+      "book": null,
+      "physical": null,
+      "remarks": "",
+      "rate": null,
+      "transport": null,
+      "other": null,
+      "created": "2026-12-30T10:08:59.692Z"
     }
   ],
   "categories": [
@@ -8102,7 +8118,8 @@
       "unit": "Kg",
       "rate": 250,
       "transport": 6,
-      "supplier": "Swarnim Polymer"
+      "supplier": "Swarnim Polymer",
+      "wholesale": null
     },
     {
       "no": 9,
@@ -8110,7 +8127,8 @@
       "unit": "Kg",
       "rate": 240,
       "transport": 6,
-      "supplier": "Swarnim Polymer"
+      "supplier": "Swarnim Polymer",
+      "wholesale": null
     },
     {
       "no": 10,
@@ -8118,7 +8136,8 @@
       "unit": "Kg",
       "rate": 235,
       "transport": 6,
-      "supplier": "Swarnim Polymer"
+      "supplier": "Swarnim Polymer",
+      "wholesale": null
     },
     {
       "no": 11,
@@ -8126,7 +8145,8 @@
       "unit": "Kg",
       "rate": 215,
       "transport": 6,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 12,
@@ -8134,7 +8154,8 @@
       "unit": "Kg",
       "rate": 220,
       "transport": 6,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 13,
@@ -8142,7 +8163,8 @@
       "unit": "Kg",
       "rate": 215,
       "transport": 6,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 14,
@@ -8150,7 +8172,8 @@
       "unit": "Kg",
       "rate": 200,
       "transport": 6,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 15,
@@ -8158,7 +8181,8 @@
       "unit": "Kg",
       "rate": 220,
       "transport": 6,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 16,
@@ -8166,7 +8190,8 @@
       "unit": "Kg",
       "rate": 180,
       "transport": 6,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 17,
@@ -8174,7 +8199,8 @@
       "unit": "Kg",
       "rate": 220,
       "transport": 6,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 18,
@@ -8182,7 +8208,8 @@
       "unit": "Kg",
       "rate": 220,
       "transport": 6,
-      "supplier": "Piya plastic"
+      "supplier": "Piya plastic",
+      "wholesale": null
     },
     {
       "no": 19,
@@ -8190,7 +8217,8 @@
       "unit": "Kg",
       "rate": 225,
       "transport": 6,
-      "supplier": "Piya plastic"
+      "supplier": "Piya plastic",
+      "wholesale": null
     },
     {
       "no": 20,
@@ -8198,7 +8226,8 @@
       "unit": "Pis",
       "rate": 30,
       "transport": 1.2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 21,
@@ -8206,7 +8235,8 @@
       "unit": "Pis",
       "rate": 36,
       "transport": 1.2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 22,
@@ -8214,7 +8244,8 @@
       "unit": "Pis",
       "rate": 40,
       "transport": 1.2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 23,
@@ -8222,7 +8253,8 @@
       "unit": "Pis",
       "rate": 50,
       "transport": 1.2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 24,
@@ -8230,7 +8262,8 @@
       "unit": "Pis",
       "rate": 60,
       "transport": 1.2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 25,
@@ -8238,7 +8271,8 @@
       "unit": "Pis",
       "rate": 70,
       "transport": 1.2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 26,
@@ -8246,7 +8280,8 @@
       "unit": "Pis",
       "rate": 105,
       "transport": 2,
-      "supplier": "Manoj Sapkota"
+      "supplier": "Manoj Sapkota",
+      "wholesale": null
     },
     {
       "no": 27,
@@ -8254,7 +8289,8 @@
       "unit": "Pis",
       "rate": 115,
       "transport": 2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 28,
@@ -8262,7 +8298,8 @@
       "unit": "Pis",
       "rate": 125,
       "transport": 2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 29,
@@ -8270,7 +8307,8 @@
       "unit": "Pis",
       "rate": 190,
       "transport": 2,
-      "supplier": "Manoj Sapkota"
+      "supplier": "Manoj Sapkota",
+      "wholesale": null
     },
     {
       "no": 30,
@@ -8278,7 +8316,8 @@
       "unit": "Pis",
       "rate": 65,
       "transport": 2,
-      "supplier": "LP bag Bhaktapur"
+      "supplier": "LP bag Bhaktapur",
+      "wholesale": null
     },
     {
       "no": 31,
@@ -8286,7 +8325,8 @@
       "unit": "Pis",
       "rate": 75,
       "transport": 2,
-      "supplier": "LP bag Bhaktapur"
+      "supplier": "LP bag Bhaktapur",
+      "wholesale": null
     },
     {
       "no": 32,
@@ -8294,7 +8334,8 @@
       "unit": "Pis",
       "rate": 85,
       "transport": 2,
-      "supplier": "LP bag Bhaktapur"
+      "supplier": "LP bag Bhaktapur",
+      "wholesale": null
     },
     {
       "no": 33,
@@ -8302,7 +8343,8 @@
       "unit": "Pis",
       "rate": 105,
       "transport": 2,
-      "supplier": "LP bag Bhaktapur"
+      "supplier": "LP bag Bhaktapur",
+      "wholesale": null
     },
     {
       "no": 34,
@@ -8310,7 +8352,8 @@
       "unit": "Pis",
       "rate": 125,
       "transport": 2,
-      "supplier": "LP bag Bhaktapur"
+      "supplier": "LP bag Bhaktapur",
+      "wholesale": null
     },
     {
       "no": 35,
@@ -8318,7 +8361,8 @@
       "unit": "Pis",
       "rate": 145,
       "transport": 2,
-      "supplier": "LP bag Bhaktapur"
+      "supplier": "LP bag Bhaktapur",
+      "wholesale": null
     },
     {
       "no": 37,
@@ -8326,7 +8370,8 @@
       "unit": "Pis",
       "rate": 65,
       "transport": 2,
-      "supplier": "LP bags"
+      "supplier": "LP bags",
+      "wholesale": null
     },
     {
       "no": 38,
@@ -8334,7 +8379,8 @@
       "unit": "Pis",
       "rate": 75,
       "transport": 2,
-      "supplier": "LP bags"
+      "supplier": "LP bags",
+      "wholesale": null
     },
     {
       "no": 39,
@@ -8342,7 +8388,8 @@
       "unit": "Pis",
       "rate": 85,
       "transport": 2,
-      "supplier": "LP bags"
+      "supplier": "LP bags",
+      "wholesale": null
     },
     {
       "no": 40,
@@ -8350,7 +8397,8 @@
       "unit": "Pis",
       "rate": 145,
       "transport": 2,
-      "supplier": "LP bags"
+      "supplier": "LP bags",
+      "wholesale": null
     },
     {
       "no": 41,
@@ -8358,7 +8406,8 @@
       "unit": "Pis",
       "rate": 95,
       "transport": 2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 42,
@@ -8366,7 +8415,8 @@
       "unit": "Pis",
       "rate": 115,
       "transport": 2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 43,
@@ -8374,7 +8424,8 @@
       "unit": "Pis",
       "rate": 125,
       "transport": 2,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 44,
@@ -8382,7 +8433,8 @@
       "unit": "Pis",
       "rate": 40,
       "transport": 1,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 45,
@@ -8390,7 +8442,8 @@
       "unit": "Roll",
       "rate": 38,
       "transport": 1,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 46,
@@ -8398,7 +8451,8 @@
       "unit": "Roll",
       "rate": 42,
       "transport": 0,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 47,
@@ -8406,7 +8460,8 @@
       "unit": "Roll",
       "rate": 73,
       "transport": 0,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 48,
@@ -8414,7 +8469,8 @@
       "unit": "Roll",
       "rate": 48,
       "transport": 0,
-      "supplier": "J & J Manufacturing"
+      "supplier": "J & J Manufacturing",
+      "wholesale": null
     },
     {
       "no": 49,
@@ -8422,7 +8478,8 @@
       "unit": "Roll",
       "rate": 82,
       "transport": 0,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 50,
@@ -8430,7 +8487,8 @@
       "unit": "Roll",
       "rate": 41,
       "transport": 0,
-      "supplier": "Prafect Enterprises"
+      "supplier": "Prafect Enterprises",
+      "wholesale": null
     },
     {
       "no": 51,
@@ -8438,7 +8496,8 @@
       "unit": "Roll",
       "rate": 70,
       "transport": 0,
-      "supplier": "Prafect Enterprises"
+      "supplier": "Prafect Enterprises",
+      "wholesale": null
     },
     {
       "no": 52,
@@ -8446,7 +8505,8 @@
       "unit": "Roll",
       "rate": 65,
       "transport": 0,
-      "supplier": "Prafect Enterprises"
+      "supplier": "Prafect Enterprises",
+      "wholesale": null
     },
     {
       "no": 53,
@@ -8454,7 +8514,8 @@
       "unit": "Pkt",
       "rate": 48,
       "transport": 2,
-      "supplier": "Bindevasini plastic"
+      "supplier": "Bindevasini plastic",
+      "wholesale": null
     },
     {
       "no": 54,
@@ -8462,7 +8523,8 @@
       "unit": "Pkt",
       "rate": 45,
       "transport": 2,
-      "supplier": "Bindevasini plastic"
+      "supplier": "Bindevasini plastic",
+      "wholesale": null
     },
     {
       "no": 55,
@@ -8470,7 +8532,8 @@
       "unit": "Pkt",
       "rate": 48,
       "transport": 0,
-      "supplier": "Bindevasini plastic"
+      "supplier": "Bindevasini plastic",
+      "wholesale": null
     },
     {
       "no": 56,
@@ -8478,7 +8541,8 @@
       "unit": "Pkt",
       "rate": 80,
       "transport": 0,
-      "supplier": "Prafect Enterprises"
+      "supplier": "Prafect Enterprises",
+      "wholesale": null
     },
     {
       "no": 57,
@@ -8486,7 +8550,8 @@
       "unit": "Pkt",
       "rate": 105,
       "transport": 0,
-      "supplier": "Prafect Enterprises"
+      "supplier": "Prafect Enterprises",
+      "wholesale": null
     },
     {
       "no": 58,
@@ -8494,7 +8559,8 @@
       "unit": "Pkt",
       "rate": 105,
       "transport": 0,
-      "supplier": "Prafect Enterprises"
+      "supplier": "Prafect Enterprises",
+      "wholesale": null
     },
     {
       "no": 59,
@@ -8502,7 +8568,8 @@
       "unit": "Pkt",
       "rate": 65,
       "transport": 1.5,
-      "supplier": "Prafect Enterprises"
+      "supplier": "Prafect Enterprises",
+      "wholesale": null
     },
     {
       "no": 60,
@@ -8510,7 +8577,8 @@
       "unit": "Roll",
       "rate": 335,
       "transport": 0,
-      "supplier": "J & J Manufacturing"
+      "supplier": "J & J Manufacturing",
+      "wholesale": null
     },
     {
       "no": 61,
@@ -8518,7 +8586,8 @@
       "unit": "Roll",
       "rate": 650,
       "transport": 0,
-      "supplier": "J & J Manufacturing"
+      "supplier": "J & J Manufacturing",
+      "wholesale": null
     },
     {
       "no": 62,
@@ -8526,7 +8595,8 @@
       "unit": "Pkt",
       "rate": 306,
       "transport": 10,
-      "supplier": "J & J Manufacturing"
+      "supplier": "J & J Manufacturing",
+      "wholesale": null
     },
     {
       "no": 63,
@@ -8534,7 +8604,8 @@
       "unit": "Pkt",
       "rate": 460,
       "transport": 15,
-      "supplier": "J & J Manufacturing"
+      "supplier": "J & J Manufacturing",
+      "wholesale": null
     },
     {
       "no": 64,
@@ -8542,7 +8613,8 @@
       "unit": "Pkt",
       "rate": 7,
       "transport": 0,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 65,
@@ -8550,7 +8622,8 @@
       "unit": "Pkt",
       "rate": 11.5,
       "transport": 0,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 66,
@@ -8558,7 +8631,8 @@
       "unit": "Pkt",
       "rate": null,
       "transport": null,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 67,
@@ -8566,7 +8640,8 @@
       "unit": "Pkt",
       "rate": 15.5,
       "transport": 1,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 68,
@@ -8574,7 +8649,8 @@
       "unit": "Pkt",
       "rate": 21,
       "transport": 1,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 69,
@@ -8582,7 +8658,8 @@
       "unit": "Pkt",
       "rate": 35,
       "transport": 1.3,
-      "supplier": "Bhardwaj Paper"
+      "supplier": "Bhardwaj Paper",
+      "wholesale": null
     },
     {
       "no": 70,
@@ -8590,7 +8667,8 @@
       "unit": "Pkt",
       "rate": 22,
       "transport": 2,
-      "supplier": "Pokhara Paper"
+      "supplier": "Pokhara Paper",
+      "wholesale": null
     },
     {
       "no": 71,
@@ -8598,7 +8676,8 @@
       "unit": "Pkt",
       "rate": 25,
       "transport": 2,
-      "supplier": "Pokhara Paper"
+      "supplier": "Pokhara Paper",
+      "wholesale": null
     },
     {
       "no": 72,
@@ -8606,7 +8685,8 @@
       "unit": "Pkt",
       "rate": 86.9,
       "transport": 3,
-      "supplier": "Shivans Trade Import"
+      "supplier": "Shivans Trade Import",
+      "wholesale": null
     },
     {
       "no": 73,
@@ -8614,7 +8694,8 @@
       "unit": "Pkt",
       "rate": 122.45,
       "transport": 3,
-      "supplier": "Shivans Trade Import"
+      "supplier": "Shivans Trade Import",
+      "wholesale": null
     },
     {
       "no": 74,
@@ -8622,7 +8703,8 @@
       "unit": "Pkt",
       "rate": 395,
       "transport": 0,
-      "supplier": "Sumi Paper"
+      "supplier": "Sumi Paper",
+      "wholesale": null
     },
     {
       "no": 75,
@@ -8630,7 +8712,8 @@
       "unit": "Pkt",
       "rate": 2000,
       "transport": 0,
-      "supplier": "Sumi Paper"
+      "supplier": "Sumi Paper",
+      "wholesale": null
     },
     {
       "no": 76,
@@ -8638,7 +8721,8 @@
       "unit": "Pkt",
       "rate": 525,
       "transport": 0,
-      "supplier": "Sumi Paper"
+      "supplier": "Sumi Paper",
+      "wholesale": null
     },
     {
       "no": 77,
@@ -8646,7 +8730,8 @@
       "unit": "Pkt",
       "rate": 27,
       "transport": 0.5,
-      "supplier": "NC agro tech"
+      "supplier": "NC agro tech",
+      "wholesale": null
     },
     {
       "no": 78,
@@ -8654,7 +8739,8 @@
       "unit": "Pkt",
       "rate": 73,
       "transport": 1,
-      "supplier": "NC agro tech"
+      "supplier": "NC agro tech",
+      "wholesale": null
     },
     {
       "no": 79,
@@ -8662,7 +8748,8 @@
       "unit": "Kg",
       "rate": 250,
       "transport": 5,
-      "supplier": "NC agro tech"
+      "supplier": "NC agro tech",
+      "wholesale": null
     },
     {
       "no": 80,
@@ -8670,7 +8757,8 @@
       "unit": "Pkt",
       "rate": 67,
       "transport": 0,
-      "supplier": "Yogesh Pokhrel"
+      "supplier": "Yogesh Pokhrel",
+      "wholesale": null
     },
     {
       "no": 81,
@@ -8678,7 +8766,8 @@
       "unit": "Kg",
       "rate": 250,
       "transport": 9,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 82,
@@ -8686,7 +8775,8 @@
       "unit": "Kg",
       "rate": 275,
       "transport": 9,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 83,
@@ -8694,7 +8784,8 @@
       "unit": "Kg",
       "rate": 550,
       "transport": 9,
-      "supplier": "Nepalgunj"
+      "supplier": "Nepalgunj",
+      "wholesale": null
     },
     {
       "no": 84,
@@ -8702,7 +8793,8 @@
       "unit": "Kg",
       "rate": 655,
       "transport": 15,
-      "supplier": "Daan general orders"
+      "supplier": "Daan general orders",
+      "wholesale": null
     },
     {
       "no": 85,
@@ -8710,7 +8802,8 @@
       "unit": "Kg",
       "rate": 95,
       "transport": 0,
-      "supplier": "Everest abrasive"
+      "supplier": "Everest abrasive",
+      "wholesale": null
     },
     {
       "no": 86,
@@ -8718,7 +8811,8 @@
       "unit": "Kg",
       "rate": 90,
       "transport": 7,
-      "supplier": "Everest abrasive"
+      "supplier": "Everest abrasive",
+      "wholesale": null
     },
     {
       "no": 87,
@@ -8726,7 +8820,8 @@
       "unit": "Kg",
       "rate": 240,
       "transport": 7,
-      "supplier": "Everest abrasive"
+      "supplier": "Everest abrasive",
+      "wholesale": null
     },
     {
       "no": 88,
@@ -8734,7 +8829,8 @@
       "unit": "Kg",
       "rate": 90,
       "transport": 7,
-      "supplier": "Everest abrasive"
+      "supplier": "Everest abrasive",
+      "wholesale": null
     },
     {
       "no": 89,
@@ -8742,7 +8838,8 @@
       "unit": "Kg",
       "rate": 90,
       "transport": 7,
-      "supplier": "Everest abrasive"
+      "supplier": "Everest abrasive",
+      "wholesale": null
     },
     {
       "no": 90,
@@ -8750,7 +8847,8 @@
       "unit": "Kg",
       "rate": 130,
       "transport": 10,
-      "supplier": "Everest abrasive"
+      "supplier": "Everest abrasive",
+      "wholesale": null
     },
     {
       "no": 91,
@@ -8758,7 +8856,8 @@
       "unit": "Kg",
       "rate": 90,
       "transport": 6,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 92,
@@ -8766,7 +8865,8 @@
       "unit": "Kg",
       "rate": 200,
       "transport": 11,
-      "supplier": "Inter tech"
+      "supplier": "Inter tech",
+      "wholesale": null
     },
     {
       "no": 93,
@@ -8774,7 +8874,8 @@
       "unit": "Kg",
       "rate": 180,
       "transport": 11,
-      "supplier": "Jay Pashupatinath"
+      "supplier": "Jay Pashupatinath",
+      "wholesale": null
     },
     {
       "no": 94,
@@ -8782,7 +8883,8 @@
       "unit": "Kg",
       "rate": 195,
       "transport": 6,
-      "supplier": "Daily Polymer"
+      "supplier": "Daily Polymer",
+      "wholesale": null
     },
     {
       "no": 95,
@@ -8790,7 +8892,8 @@
       "unit": "Kg",
       "rate": 220,
       "transport": 6,
-      "supplier": "Daily Polymer"
+      "supplier": "Daily Polymer",
+      "wholesale": null
     },
     {
       "no": 96,
@@ -8798,7 +8901,8 @@
       "unit": "Kg",
       "rate": 335,
       "transport": 10,
-      "supplier": "Deepak plastic"
+      "supplier": "Deepak plastic",
+      "wholesale": null
     },
     {
       "no": 97,
@@ -8806,7 +8910,8 @@
       "unit": "Pcs",
       "rate": 40,
       "transport": 2,
-      "supplier": "Kushal Jhadu"
+      "supplier": "Kushal Jhadu",
+      "wholesale": null
     },
     {
       "no": 98,
@@ -8814,7 +8919,8 @@
       "unit": "Pcs",
       "rate": 35,
       "transport": 2,
-      "supplier": "Bhawani Jhadu"
+      "supplier": "Bhawani Jhadu",
+      "wholesale": null
     },
     {
       "no": 99,
@@ -8822,7 +8928,8 @@
       "unit": "Pcs",
       "rate": 50,
       "transport": 2,
-      "supplier": "Kushal Jhadu"
+      "supplier": "Kushal Jhadu",
+      "wholesale": null
     },
     {
       "no": 100,
@@ -8830,7 +8937,8 @@
       "unit": "Pcs",
       "rate": 50,
       "transport": 0,
-      "supplier": "local"
+      "supplier": "local",
+      "wholesale": null
     },
     {
       "no": 101,
@@ -8838,7 +8946,8 @@
       "unit": "Pcs",
       "rate": 60,
       "transport": 2,
-      "supplier": "Kushal Jhadu"
+      "supplier": "Kushal Jhadu",
+      "wholesale": null
     },
     {
       "no": 102,
@@ -8846,7 +8955,8 @@
       "unit": "Sqmtr",
       "rate": 2.2,
       "transport": 0.1,
-      "supplier": "Inter tech"
+      "supplier": "Inter tech",
+      "wholesale": null
     },
     {
       "no": 103,
@@ -8854,7 +8964,8 @@
       "unit": "Sqmtr",
       "rate": 3,
       "transport": 0.1,
-      "supplier": "Inter tech"
+      "supplier": "Inter tech",
+      "wholesale": null
     },
     {
       "no": 104,
@@ -8862,7 +8973,8 @@
       "unit": "Sqmtr",
       "rate": 3.3,
       "transport": 0.01,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 105,
@@ -8870,7 +8982,8 @@
       "unit": "Sqmtr",
       "rate": 6.6,
       "transport": 0.15,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 106,
@@ -8878,7 +8991,8 @@
       "unit": "Sqmtr",
       "rate": 6.8,
       "transport": 0.15,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 107,
@@ -8886,7 +9000,8 @@
       "unit": "Sqmtr",
       "rate": 7.4,
       "transport": 0.15,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 108,
@@ -8894,7 +9009,8 @@
       "unit": "Sqmtr",
       "rate": 9.3,
       "transport": 0.2,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 109,
@@ -8902,7 +9018,8 @@
       "unit": "Sqmtr",
       "rate": 5,
       "transport": 0.15,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 110,
@@ -8910,7 +9027,8 @@
       "unit": "Bundle",
       "rate": 5500,
       "transport": 100,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 111,
@@ -8918,7 +9036,8 @@
       "unit": "Sqmtr",
       "rate": 5.8,
       "transport": 0.15,
-      "supplier": "Shree plastic"
+      "supplier": "Shree plastic",
+      "wholesale": null
     },
     {
       "no": 112,
@@ -8926,7 +9045,8 @@
       "unit": "Sqmtr",
       "rate": 8.4,
       "transport": 0.15,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 113,
@@ -8934,7 +9054,8 @@
       "unit": "Pkt",
       "rate": 320,
       "transport": 0,
-      "supplier": "ABS"
+      "supplier": "ABS",
+      "wholesale": null
     },
     {
       "no": 114,
@@ -8942,7 +9063,8 @@
       "unit": "",
       "rate": null,
       "transport": null,
-      "supplier": "ABS"
+      "supplier": "ABS",
+      "wholesale": null
     },
     {
       "no": 115,
@@ -8950,7 +9072,8 @@
       "unit": "",
       "rate": null,
       "transport": null,
-      "supplier": "ABS"
+      "supplier": "ABS",
+      "wholesale": null
     },
     {
       "no": 116,
@@ -8958,7 +9081,8 @@
       "unit": "",
       "rate": null,
       "transport": null,
-      "supplier": "ABS"
+      "supplier": "ABS",
+      "wholesale": null
     },
     {
       "no": 117,
@@ -8966,7 +9090,8 @@
       "unit": "",
       "rate": null,
       "transport": null,
-      "supplier": "ABS"
+      "supplier": "ABS",
+      "wholesale": null
     },
     {
       "no": 118,
@@ -8974,7 +9099,8 @@
       "unit": "",
       "rate": null,
       "transport": null,
-      "supplier": "ABS"
+      "supplier": "ABS",
+      "wholesale": null
     },
     {
       "no": 119,
@@ -8982,7 +9108,8 @@
       "unit": "Pairs",
       "rate": 48,
       "transport": 1,
-      "supplier": "Lotus"
+      "supplier": "Lotus",
+      "wholesale": null
     },
     {
       "no": 120,
@@ -8990,7 +9117,8 @@
       "unit": "Pairs",
       "rate": 40,
       "transport": 1,
-      "supplier": "Lotus"
+      "supplier": "Lotus",
+      "wholesale": null
     },
     {
       "no": 121,
@@ -8998,7 +9126,8 @@
       "unit": "Pairs",
       "rate": 42,
       "transport": 1,
-      "supplier": "Lotus"
+      "supplier": "Lotus",
+      "wholesale": null
     },
     {
       "no": 122,
@@ -9006,7 +9135,8 @@
       "unit": "Pairs",
       "rate": 75,
       "transport": 1,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 123,
@@ -9014,7 +9144,8 @@
       "unit": "Pcs",
       "rate": 158,
       "transport": 1.5,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 124,
@@ -9022,7 +9153,8 @@
       "unit": "Pcs",
       "rate": 275,
       "transport": 1.5,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 125,
@@ -9030,7 +9162,8 @@
       "unit": "Pcs",
       "rate": 120,
       "transport": 1.5,
-      "supplier": "Prayas Chhata udhyog"
+      "supplier": "Prayas Chhata udhyog",
+      "wholesale": null
     },
     {
       "no": 126,
@@ -9038,7 +9171,8 @@
       "unit": "Pcs",
       "rate": 135,
       "transport": 1.5,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 127,
@@ -9046,7 +9180,8 @@
       "unit": "Pcs",
       "rate": 125,
       "transport": 1.5,
-      "supplier": "Global Traders"
+      "supplier": "Global Traders",
+      "wholesale": null
     },
     {
       "no": 128,
@@ -9054,7 +9189,8 @@
       "unit": "Pkt",
       "rate": 40,
       "transport": 0,
-      "supplier": "Stc Nepal"
+      "supplier": "Stc Nepal",
+      "wholesale": null
     },
     {
       "no": 129,
@@ -9062,7 +9198,8 @@
       "unit": "Pkt",
       "rate": 25,
       "transport": 0,
-      "supplier": "Stc Nepal"
+      "supplier": "Stc Nepal",
+      "wholesale": null
     },
     {
       "no": 130,
@@ -9070,7 +9207,8 @@
       "unit": "Kg",
       "rate": 625,
       "transport": 0,
-      "supplier": "Stc Nepal"
+      "supplier": "Stc Nepal",
+      "wholesale": null
     },
     {
       "no": 131,
@@ -9078,7 +9216,8 @@
       "unit": "Kg",
       "rate": 500,
       "transport": 8,
-      "supplier": "Stc Nepal"
+      "supplier": "Stc Nepal",
+      "wholesale": null
     },
     {
       "no": 132,
@@ -9086,7 +9225,8 @@
       "unit": "Dozen",
       "rate": 325,
       "transport": 10,
-      "supplier": "Prayas Chhata udhyog"
+      "supplier": "Prayas Chhata udhyog",
+      "wholesale": null
     },
     {
       "no": 133,
@@ -9094,7 +9234,8 @@
       "unit": "Dozen",
       "rate": 425,
       "transport": 10,
-      "supplier": "Prayas Chhata udhyog"
+      "supplier": "Prayas Chhata udhyog",
+      "wholesale": null
     },
     {
       "no": 134,
@@ -9102,7 +9243,8 @@
       "unit": "Pcs",
       "rate": 220,
       "transport": 5,
-      "supplier": "Amrit bhurtel"
+      "supplier": "Amrit bhurtel",
+      "wholesale": null
     },
     {
       "no": 135,
@@ -9110,7 +9252,8 @@
       "unit": "Pcs",
       "rate": 260,
       "transport": 5,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 136,
@@ -9118,7 +9261,8 @@
       "unit": "Pcs",
       "rate": 350,
       "transport": 0,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 137,
@@ -9126,7 +9270,8 @@
       "unit": "Pcs",
       "rate": 320,
       "transport": 0,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 138,
@@ -9134,7 +9279,8 @@
       "unit": "Pcs",
       "rate": 375,
       "transport": 5,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 139,
@@ -9142,7 +9288,8 @@
       "unit": "Pcs",
       "rate": 45,
       "transport": 1,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 140,
@@ -9150,7 +9297,8 @@
       "unit": "Pcs",
       "rate": 105,
       "transport": 0,
-      "supplier": "Rajesh"
+      "supplier": "Rajesh",
+      "wholesale": null
     },
     {
       "no": 141,
@@ -9158,7 +9306,8 @@
       "unit": "Pcs",
       "rate": 155,
       "transport": 0,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 142,
@@ -9166,7 +9315,8 @@
       "unit": "Pcs",
       "rate": 245,
       "transport": 0,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 143,
@@ -9174,7 +9324,8 @@
       "unit": "Pcs",
       "rate": 270,
       "transport": 0,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 144,
@@ -9182,7 +9333,8 @@
       "unit": "Pcs",
       "rate": 37.5,
       "transport": 0,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 145,
@@ -9190,7 +9342,8 @@
       "unit": "Pcs",
       "rate": 60,
       "transport": 0,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 146,
@@ -9198,7 +9351,8 @@
       "unit": "Roll",
       "rate": 85,
       "transport": 2,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 147,
@@ -9206,7 +9360,8 @@
       "unit": "Roll",
       "rate": 175,
       "transport": 5,
-      "supplier": ""
+      "supplier": "",
+      "wholesale": null
     },
     {
       "no": 148,
@@ -9214,7 +9369,8 @@
       "unit": "Roll",
       "rate": 155,
       "transport": 5,
-      "supplier": "Garga Trading"
+      "supplier": "Garga Trading",
+      "wholesale": null
     },
     {
       "no": 149,
@@ -9222,7 +9378,8 @@
       "unit": "Roll",
       "rate": 460,
       "transport": 10,
-      "supplier": "Garga Trading"
+      "supplier": "Garga Trading",
+      "wholesale": null
     }
   ]
 }
