@@ -6,17 +6,17 @@ import sys
 
 
 ITERATIONS = 310_000
-MIN_LENGTH = 16
+MIN_LENGTH = 10
 
 
 def main():
-    password = getpass.getpass("Enter a new app password (16+ characters): ")
+    password = getpass.getpass("Enter a new app password (10+ characters): ")
     confirmation = getpass.getpass("Confirm the new app password: ")
     if password != confirmation:
         print("Passwords do not match.", file=sys.stderr)
         return 1
     if len(password) < MIN_LENGTH:
-        print("Use at least 16 characters.", file=sys.stderr)
+        print("Use at least 10 characters.", file=sys.stderr)
         return 1
 
     salt = secrets.token_bytes(16)

@@ -6,7 +6,7 @@ The existing stock register now uses a Cloudflare Worker and D1 for protected, s
 
 - `index.html` contains the existing application interface, but no embedded inventory seed data.
 - `workers/worker.js` handles login, secure sessions, state reads/writes, and the one-time import.
-- `workers/migrations/0001_init.sql` creates the D1 inventory, session, and login-attempt tables.
+- `workers/migrations/` creates the D1 inventory, session, login-attempt, and password-override tables.
 - `data/stock-data.json` remains the old GitHub backup/source and is excluded from Worker assets by `.assetsignore`.
 - The import script reads the latest GitHub inventory and requires at least 308 uniquely identified items. It only inserts into an empty D1 database; it cannot overwrite an existing import.
 - Each save uses a D1 revision compare-and-swap. A stale browser receives a conflict rather than silently replacing another device's changes. Offline changes remain in the browser and are available as a recovery download.
@@ -15,7 +15,7 @@ The existing stock register now uses a Cloudflare Worker and D1 for protected, s
 
 ## Before deploying
 
-1. Use a new, strong application password of at least 16 characters. The password previously shared in chat should not be reused.
+1. Use a new application password of at least 10 characters. Prefer longer and unique; never reuse a password shared in chat.
 2. The protected app and API are hosted on the Cloudflare Worker. A GitHub Pages copy of `index.html` redirects visitors to that Worker so authentication stays same-origin; publish the updated `index.html` to `main` if you want to keep a GitHub Pages entry link.
 3. If the GitHub repository is public, its current JSON backup may still be publicly readable. Make the repository private if possible and retain a safe backup before changing repository visibility.
 4. The canonical app URL is the Cloudflare `workers.dev` URL. GitHub Pages is only an optional redirect entry point; inventory changes are stored in D1, not synchronized to the GitHub JSON backup.
@@ -25,20 +25,20 @@ The existing stock register now uses a Cloudflare Worker and D1 for protected, s
 From the project directory, create the database:
 
 ```powershell
-npx wrangler d1 create kamal-traders-stock-data
+npx wrangler@3.114.17 d1 create kamal-traders-stock-data
 ```
 
 Copy the returned database ID into `database_id` in `wrangler.toml`, replacing `REPLACE_WITH_D1_DATABASE_ID`. Keep the binding name `STOCK_DB`.
 
-Apply the initial schema:
+Apply all pending schema migrations:
 
 ```powershell
-npx wrangler d1 migrations apply kamal-traders-stock-data --remote
+npx wrangler@3.114.17 d1 migrations apply kamal-traders-stock-data --remote
 ```
 
 ## Configure credentials and deploy
 
-The username is configured as `AUTH_USERNAME = "kamal"` in `wrangler.toml`. The password itself is never put in the frontend or repository.
+The username is configured as `AUTH_USERNAME = "kamal"` in `wrangler.toml`. The password itself is never put in the frontend or repository. The initial password hash is a Worker secret; password changes from Settings store only a hash in D1.
 
 Generate a PBKDF2-SHA256 hash locally. The script prompts without echoing the password and prints only its hash:
 
@@ -49,22 +49,37 @@ python scripts\hash-password.py
 Set the returned hash as a Cloudflare secret:
 
 ```powershell
-npx wrangler secret put AUTH_PASSWORD_HASH
+npx wrangler@3.114.17 secret put AUTH_PASSWORD_HASH
 ```
 
 Paste the hash at Wrangler's secure prompt. Also set a fresh, random, temporary migration key as a secret:
 
 ```powershell
-npx wrangler secret put MIGRATION_KEY
+npx wrangler@3.114.17 secret put MIGRATION_KEY
 ```
 
 Deploy the Worker and its static assets:
 
 ```powershell
-npx wrangler deploy
+npx wrangler@3.114.17 deploy
 ```
 
 The `.assetsignore` allowlist includes only `index.html`. The Worker source, SQL migrations, scripts, Git metadata, and old JSON inventory are not published as website assets.
+
+After signing in, use **Settings → Change account password** to update the password. You cannot view the existing password; the form verifies the current one and saves only a salted hash. Other devices are signed out.
+
+### Forgotten-password reset
+
+Use the Cloudflare admin reset from the project directory:
+
+1. Generate a new password hash with `python scripts\hash-password.py` and set it with `npx wrangler@3.114.17 secret put AUTH_PASSWORD_HASH`.
+2. Remove the D1 password override so the Worker uses the new secret:
+
+   ```powershell
+   npx wrangler@3.114.17 d1 execute kamal-traders-stock-data --remote --command "DELETE FROM password_credentials WHERE id = 1;"
+   ```
+
+Never share the generated hash or password. A reset does not delete inventory.
 
 ## Import the live inventory once
 
@@ -81,7 +96,7 @@ The script fetches the latest `data/stock-data.json` from the existing GitHub re
 After confirming the import and signing in successfully, remove the temporary migration secret:
 
 ```powershell
-npx wrangler secret delete MIGRATION_KEY
+npx wrangler@3.114.17 secret delete MIGRATION_KEY
 Remove-Item Env:\MIGRATION_KEY
 Remove-Item Env:\STOCK_APP_URL
 ```

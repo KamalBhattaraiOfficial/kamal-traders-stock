@@ -41,6 +41,7 @@ class MemoryD1 {
     this.sessions = new Map();
     this.loginAttempts = [];
     this.stock = null;
+    this.passwordHash = null;
   }
   prepare(query) {
     let args = [];
@@ -50,6 +51,9 @@ class MemoryD1 {
         if (query.includes("SELECT username, expires_at FROM sessions")) {
           const row = this.sessions.get(args[0]);
           return row ? {...row} : null;
+        }
+        if (query.includes("SELECT password_hash FROM password_credentials")) {
+          return this.passwordHash ? {password_hash:this.passwordHash} : null;
         }
         if (query.includes("COUNT(*) AS count FROM login_attempts")) {
           const count = this.loginAttempts.filter(row => row.sourceHash === args[0] && row.attemptedAt > args[1]).length;
@@ -82,8 +86,14 @@ class MemoryD1 {
           if (row && row.expires_at > args[3]) {
             row.expires_at=args[1]; changes=1;
           }
+        } else if (query.startsWith("DELETE FROM sessions WHERE token_hash !=")) {
+          for (const hash of this.sessions.keys()) {
+            if (hash !== args[0]) { this.sessions.delete(hash); changes++ }
+          }
         } else if (query.startsWith("DELETE FROM sessions WHERE token_hash")) {
           changes = this.sessions.delete(args[0]) ? 1 : 0;
+        } else if (query.startsWith("INSERT INTO password_credentials")) {
+          this.passwordHash=args[0];changes=1;
         } else if (query.startsWith("INSERT INTO stock_state")) {
           if (!this.stock) {
             this.stock={data_json:args[0],revision:1,created_at:args[1],updated_at:args[2]}; changes=1;
@@ -101,9 +111,9 @@ class MemoryD1 {
 
 const env = await createEnvironment();
 
-async function signIn(currentEnv = env) {
+async function signIn(currentEnv = env, signInPassword = password) {
   const response = await worker.fetch(request("/api/login",{
-    method:"POST",body:{username:"kamal",password}
+    method:"POST",body:{username:"kamal",password:signInPassword}
   }),currentEnv);
   const cookie = response.headers.get("Set-Cookie")?.split(";")[0];
   return {response,cookie};
@@ -138,6 +148,34 @@ test("bad credentials and cross-origin login are rejected", async () => {
     body:JSON.stringify({username:"kamal",password})
   });
   assert.equal((await worker.fetch(crossOrigin,env)).status,403);
+});
+
+test("authenticated users can change password; old password stops working", async () => {
+  const {cookie}=await signIn();
+  const wrongCurrent=await worker.fetch(request("/api/password",{
+    method:"POST",headers:{Cookie:cookie},body:{currentPassword:"wrong",newPassword:"a new password 10"}
+  }),env);
+  assert.equal(wrongCurrent.status,401);
+
+  const changed=await worker.fetch(request("/api/password",{
+    method:"POST",headers:{Cookie:cookie},body:{currentPassword:password,newPassword:"new-pass-123"}
+  }),env);
+  assert.equal(changed.status,200);
+  assert.deepEqual(await changed.json(),{changed:true});
+
+  const oldLogin=await signIn(env,password);
+  assert.equal(oldLogin.response.status,401);
+  const newLogin=await signIn(env,"new-pass-123");
+  assert.equal(newLogin.response.status,200);
+  assert.ok(env.STOCK_DB.passwordHash.startsWith("pbkdf2_sha256$310000$"));
+});
+
+test("password changes require at least 10 characters", async () => {
+  const {cookie}=await signIn();
+  const response=await worker.fetch(request("/api/password",{
+    method:"POST",headers:{Cookie:cookie},body:{currentPassword:password,newPassword:"short123"}
+  }),env);
+  assert.equal(response.status,400);
 });
 
 test("authenticated state writes use revision compare-and-swap", async () => {
