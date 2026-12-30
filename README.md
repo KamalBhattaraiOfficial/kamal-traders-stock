@@ -66,11 +66,9 @@ npx wrangler@3.114.17 deploy
 
 The `.assetsignore` allowlist includes only `index.html`. The Worker source, SQL migrations, scripts, Git metadata, and old JSON inventory are not published as website assets.
 
-After signing in, use **Settings → Change account password** to update the password. You cannot view the existing password; the form verifies the current one and saves only a salted hash. Other devices are signed out.
-
 ### Forgotten-password reset
 
-Use the Cloudflare admin reset from the project directory:
+Password changes are managed by the Cloudflare administrator; the app does not display or edit passwords. From the project directory:
 
 1. Generate a new password hash with `python scripts\hash-password.py` and set it with `npx wrangler@3.114.17 secret put AUTH_PASSWORD_HASH`.
 2. Remove the D1 password override so the Worker uses the new secret:

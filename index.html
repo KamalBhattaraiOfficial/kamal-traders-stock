@@ -271,15 +271,7 @@ body.authenticated>#loginScreen{display:none!important}
 </section>
 <section id="settings" class="page">
  <div class="panel"><h3>Purchase rates for all inventory products</h3><p class="sub">Every item in the register appears here, including products not present in the imported supplier price list. Use Edit costs to update its purchase rate, transport, other cost, or supplier.</p><input id="inventoryRateSearch" placeholder="Search any product, category or supplier..." oninput="drawInventoryRates()" style="width:100%;margin-bottom:8px"><div class="tablewrap" style="max-height:60vh"><table id="inventoryRateTable"><thead><tr><th>Product</th><th>Category</th><th>Supplier</th><th>Unit</th><th>Purchase rate</th><th>Transport</th><th>Other</th><th>Total landed</th><th>Action</th></tr></thead><tbody id="inventoryRateBody"></tbody></table></div></div>
-<div class="pagehead"><div><h1>Settings</h1><div class="sub">Account, categories and display order</div></div><button class="primary no-print" onclick="addCat()">＋ Add Category</button></div>
- <div class="panel" style="margin-bottom:15px"><h3>Change account password</h3><p class="sub">For security, the current password cannot be viewed. Enter it to set a new password (at least 10 characters). Other signed-in devices will be signed out.</p>
-  <form id="passwordForm" class="formgrid" style="max-width:900px">
-   <label class="field">Current password<input id="currentPassword" type="password" autocomplete="current-password" required></label>
-   <label class="field">New password<input id="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="1024" required></label>
-   <label class="field">Confirm new password<input id="confirmPassword" type="password" autocomplete="new-password" minlength="10" maxlength="1024" required></label>
-   <div class="field"><span>&nbsp;</span><button id="changePasswordButton" class="primary" type="submit">Change password</button></div>
-  </form><p id="passwordStatus" role="status" aria-live="polite"></p>
- </div>
+<div class="pagehead"><div><h1>Settings</h1><div class="sub">Category names and display order</div></div><button class="primary no-print" onclick="addCat()">＋ Add Category</button></div>
  <div class="tablewrap"><table class="cattable"><thead><tr><th>Drag</th><th>Category</th><th>Order</th><th>Action</th></tr></thead><tbody id="catBody"></tbody></table></div>
  <div class="savebar"><span class="muted" id="catStatus" role="status"></span><button class="light" onclick="discardCats()">Discard changes</button><button class="primary" onclick="saveCats()">Save changes</button></div>
  <div class="panel" style="margin-top:15px"><h3>Rename in bulk</h3><p class="sub">Find a word or name, untick anything to leave as it is, then rename.</p>
@@ -801,19 +793,6 @@ async function appRequest(path,{method='GET',body=null}={}){
 }
 function showLoginMessage(message,bad=true){const el=$('loginMessage');el.textContent=message;el.style.color=bad?'#c2413b':'#12805c'}
 function setLoginBusy(busy){$('loginButton').disabled=busy;$('loginButton').textContent=busy?'Signing in…':'Sign in'}
-async function handlePasswordChange(event){
- event.preventDefault();
- const currentPassword=$('currentPassword').value,newPassword=$('newPassword').value;
- const status=$('passwordStatus'),button=$('changePasswordButton');
- if([...newPassword].length<10){status.textContent='Use at least 10 characters for the new password.';status.style.color='#c2413b';return}
- if(newPassword!==$('confirmPassword').value){status.textContent='New passwords do not match.';status.style.color='#c2413b';return}
- button.disabled=true;button.textContent='Changing password…';status.textContent='';
- try{
-  await appRequest('/password',{method:'POST',body:{currentPassword,newPassword}});
-  $('passwordForm').reset();status.textContent='Password changed. Other devices have been signed out.';status.style.color='#12805c';
- }catch(error){status.textContent=error.message||'Could not change password.';status.style.color='#c2413b'}
- finally{button.disabled=false;button.textContent='Change password'}
-}
 function updateRecoveryControls(){const visible=!!readLocalJson(RECOVERY_KEY);$('downloadRecoverySettings').hidden=!visible}
 function startPolling(){
  clearInterval(pollTimer);pollTimer=setInterval(()=>{pollRemoteState()},5000);
@@ -963,7 +942,6 @@ function expireSession(){
 }
 async function initAuthentication(){
  $('loginUsername').value='kamal';$('loginForm').addEventListener('submit',handleLogin);
- $('passwordForm').addEventListener('submit',handlePasswordChange);
  $('logoutButton').addEventListener('click',signOut);$('useCloudButton').addEventListener('click',continueWithCloud);
  $('downloadOfflineButton').addEventListener('click',downloadRecoveryBackup);$('downloadConflictButton').addEventListener('click',downloadRecoveryBackup);
  $('downloadRecoverySettings').addEventListener('click',downloadRecoveryBackup);$('reloadCloudButton').addEventListener('click',reloadLatestCloud);

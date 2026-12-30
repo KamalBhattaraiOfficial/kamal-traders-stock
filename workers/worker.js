@@ -3,8 +3,6 @@ const SESSION_IDLE_MS = 12 * 60 * 60 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_ATTEMPT_LIMIT = 10;
 const MAX_STATE_BYTES = 2 * 1024 * 1024;
-const PASSWORD_ITERATIONS = 310000;
-const MIN_PASSWORD_LENGTH = 10;
 const encoder = new TextEncoder();
 
 function json(data, status = 200, headers = {}) {
@@ -60,18 +58,6 @@ async function verifyPassword(password, encodedHash) {
     iterations
   }, key, 256);
   return constantTimeEqual(base64Url(new Uint8Array(bits)), expectedText);
-}
-
-async function hashPassword(password) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({
-    name: "PBKDF2",
-    hash: "SHA-256",
-    salt,
-    iterations: PASSWORD_ITERATIONS
-  }, key, 256);
-  return `pbkdf2_sha256$${PASSWORD_ITERATIONS}$${base64Url(salt)}$${base64Url(new Uint8Array(bits))}`;
 }
 
 async function configuredPasswordHash(env) {
@@ -190,36 +176,6 @@ async function login(request, env) {
   return json({authenticated:true,username:env.AUTH_USERNAME},200,{"Set-Cookie":setSessionCookie(token)});
 }
 
-async function changePassword(request, env, session) {
-  if (!sameOrigin(request)) return json({error:"Request origin is not allowed."},403);
-  const parsed = await readJson(request);
-  if (parsed.error) return parsed.error;
-  const {currentPassword,newPassword} = parsed.value || {};
-  if (typeof currentPassword !== "string" || typeof newPassword !== "string" ||
-      currentPassword.length > 1024 || newPassword.length > 1024 ||
-      [...newPassword].length < MIN_PASSWORD_LENGTH)
-    return json({error:"Enter your current password and a new password of at least 10 characters."},400);
-  if (currentPassword === newPassword)
-    return json({error:"Choose a new password different from your current password."},400);
-
-  const currentHash = await configuredPasswordHash(env);
-  let valid = false;
-  if (currentHash) {
-    try { valid = await verifyPassword(currentPassword, currentHash) }
-    catch { valid = false }
-  }
-  if (!valid) return json({error:"Current password is incorrect."},401);
-
-  const passwordHash = await hashPassword(newPassword);
-  await env.STOCK_DB.prepare(
-    "INSERT INTO password_credentials (id, password_hash, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET password_hash = excluded.password_hash, updated_at = excluded.updated_at"
-  ).bind(passwordHash, new Date().toISOString()).run();
-  await env.STOCK_DB.prepare(
-    "DELETE FROM sessions WHERE token_hash != ?"
-  ).bind(session.tokenHash).run();
-  return json({changed:true});
-}
-
 async function migrate(request, env) {
   if (!dbReady(env)) return json({error:"Database is not configured."},503);
   if (!env.MIGRATION_KEY) return json({error:"One-time migration is disabled."},404);
@@ -254,8 +210,6 @@ async function handleApi(request, env) {
 
   const session = await authenticate(request, env);
   if (!session) return json({error:"Sign in to continue."},401);
-  if (pathname === "/api/password" && request.method === "POST")
-    return changePassword(request, env, session);
   if (pathname === "/api/session" && request.method === "GET")
     return json({authenticated:true,username:session.username});
 
