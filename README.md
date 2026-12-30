@@ -16,9 +16,9 @@ The existing stock register now uses a Cloudflare Worker and D1 for protected, s
 ## Before deploying
 
 1. Use a new, strong application password of at least 16 characters. The password previously shared in chat should not be reused.
-2. Do not publish the old GitHub Pages site as the protected app. GitHub Pages and the old JSON Worker are separate from this deployment.
-3. If the GitHub repository is public, its current JSON backup may still be publicly readable. After the D1 import is verified, make the repository private (if available) and disable the old GitHub Pages site. Keep a safe backup before changing repository visibility.
-4. The Worker will be hosted at its Cloudflare `workers.dev` URL. Users should open that URL, not the old Pages address.
+2. The protected app and API are hosted on the Cloudflare Worker. A GitHub Pages copy of `index.html` redirects visitors to that Worker so authentication stays same-origin; publish the updated `index.html` to `main` if you want to keep a GitHub Pages entry link.
+3. If the GitHub repository is public, its current JSON backup may still be publicly readable. Make the repository private if possible and retain a safe backup before changing repository visibility.
+4. The canonical app URL is the Cloudflare `workers.dev` URL. GitHub Pages is only an optional redirect entry point; inventory changes are stored in D1, not synchronized to the GitHub JSON backup.
 
 ## Create and configure D1
 
