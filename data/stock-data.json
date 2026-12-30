@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated": "2026-12-30T07:02:24.587Z",
+  "updated": "2026-12-30T09:10:41.075Z",
   "items": [
     {
       "id": "seed14",
@@ -8031,5 +8031,1198 @@
     "Jute Dori",
     "Jhadu",
     "Other Items"
+  ],
+  "supplierRates": [
+    {
+      "no": 1,
+      "particular": "HM Bag 5*9",
+      "unit": "Kg",
+      "rate": 177,
+      "transport": 6.78,
+      "supplier": "Bindevasini plastic",
+      "wholesale": 255
+    },
+    {
+      "no": 2,
+      "particular": "HM Bag 1-5",
+      "unit": "Kg",
+      "rate": 172,
+      "transport": 6.78,
+      "supplier": "Bindevasini plastic",
+      "wholesale": 265
+    },
+    {
+      "no": 3,
+      "particular": "LD Bag 5*9",
+      "unit": "Kg",
+      "rate": 250,
+      "transport": 6,
+      "supplier": "Daily Polymer",
+      "wholesale": 350
+    },
+    {
+      "no": 4,
+      "particular": "LD Bag 1-20",
+      "unit": "Kg",
+      "rate": 240,
+      "transport": 6,
+      "supplier": "Daily Polymer",
+      "wholesale": 360
+    },
+    {
+      "no": 5,
+      "particular": "Normal Bag 5*9",
+      "unit": "Kg",
+      "rate": 205,
+      "transport": 6,
+      "supplier": "Daily Polymer",
+      "wholesale": 245
+    },
+    {
+      "no": 6,
+      "particular": "Normal Bag 1-5",
+      "unit": "Kg",
+      "rate": 195,
+      "transport": 6,
+      "supplier": "Daily Polymer",
+      "wholesale": 235
+    },
+    {
+      "no": 7,
+      "particular": "LD Packing 3*4",
+      "unit": "Kg",
+      "rate": 260,
+      "transport": 6,
+      "supplier": "Swarnim Polymer",
+      "wholesale": 355
+    },
+    {
+      "no": 8,
+      "particular": "LD Packing 4*5",
+      "unit": "Kg",
+      "rate": 250,
+      "transport": 6,
+      "supplier": "Swarnim Polymer"
+    },
+    {
+      "no": 9,
+      "particular": "LD Packing 5*7",
+      "unit": "Kg",
+      "rate": 240,
+      "transport": 6,
+      "supplier": "Swarnim Polymer"
+    },
+    {
+      "no": 10,
+      "particular": "LD Packing 6*8-24*36",
+      "unit": "Kg",
+      "rate": 235,
+      "transport": 6,
+      "supplier": "Swarnim Polymer"
+    },
+    {
+      "no": 11,
+      "particular": "LD Roll Sheet 500 Clear",
+      "unit": "Kg",
+      "rate": 215,
+      "transport": 6,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 12,
+      "particular": "LD Roll Sheet 500 Black",
+      "unit": "Kg",
+      "rate": 220,
+      "transport": 6,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 13,
+      "particular": "TPT Ghoom Fresh 36*52",
+      "unit": "Kg",
+      "rate": 215,
+      "transport": 6,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 14,
+      "particular": "Filler Ghoom sada 36*52",
+      "unit": "Kg",
+      "rate": 200,
+      "transport": 6,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 15,
+      "particular": "Pau Bag 5*9",
+      "unit": "Kg",
+      "rate": 220,
+      "transport": 6,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 16,
+      "particular": "ST Bag 6*12-12*20",
+      "unit": "Kg",
+      "rate": 180,
+      "transport": 6,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 17,
+      "particular": "TPT Jambo Bag",
+      "unit": "Kg",
+      "rate": 220,
+      "transport": 6,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 18,
+      "particular": "HM Piya Jambo Bag (S M)",
+      "unit": "Kg",
+      "rate": 220,
+      "transport": 6,
+      "supplier": "Piya plastic"
+    },
+    {
+      "no": 19,
+      "particular": "Jambo Bag (L-2XL)",
+      "unit": "Kg",
+      "rate": 225,
+      "transport": 6,
+      "supplier": "Piya plastic"
+    },
+    {
+      "no": 20,
+      "particular": "Panda Jhola 1",
+      "unit": "Pis",
+      "rate": 30,
+      "transport": 1.2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 21,
+      "particular": "Panda Jhola 2",
+      "unit": "Pis",
+      "rate": 36,
+      "transport": 1.2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 22,
+      "particular": "Panda Jhola 3",
+      "unit": "Pis",
+      "rate": 40,
+      "transport": 1.2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 23,
+      "particular": "Panda Jhola 4",
+      "unit": "Pis",
+      "rate": 50,
+      "transport": 1.2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 24,
+      "particular": "Panda Jhola 5",
+      "unit": "Pis",
+      "rate": 60,
+      "transport": 1.2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 25,
+      "particular": "Panda Jhola 6",
+      "unit": "Pis",
+      "rate": 70,
+      "transport": 1.2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 26,
+      "particular": "Panda Jhola 7",
+      "unit": "Pis",
+      "rate": 105,
+      "transport": 2,
+      "supplier": "Manoj Sapkota"
+    },
+    {
+      "no": 27,
+      "particular": "Full fitta 4",
+      "unit": "Pis",
+      "rate": 115,
+      "transport": 2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 28,
+      "particular": "Full fitta 5",
+      "unit": "Pis",
+      "rate": 125,
+      "transport": 2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 29,
+      "particular": "Panda Jhola 8 Full fitta",
+      "unit": "Pis",
+      "rate": 190,
+      "transport": 2,
+      "supplier": "Manoj Sapkota"
+    },
+    {
+      "no": 30,
+      "particular": "Full fitta jebra (65)",
+      "unit": "Pis",
+      "rate": 65,
+      "transport": 2,
+      "supplier": "LP bag Bhaktapur"
+    },
+    {
+      "no": 31,
+      "particular": "Full fitta jebra (75)",
+      "unit": "Pis",
+      "rate": 75,
+      "transport": 2,
+      "supplier": "LP bag Bhaktapur"
+    },
+    {
+      "no": 32,
+      "particular": "Full fitta jebra (85)",
+      "unit": "Pis",
+      "rate": 85,
+      "transport": 2,
+      "supplier": "LP bag Bhaktapur"
+    },
+    {
+      "no": 33,
+      "particular": "Full fitta jebra (105)",
+      "unit": "Pis",
+      "rate": 105,
+      "transport": 2,
+      "supplier": "LP bag Bhaktapur"
+    },
+    {
+      "no": 34,
+      "particular": "Full fitta jebra (125)",
+      "unit": "Pis",
+      "rate": 125,
+      "transport": 2,
+      "supplier": "LP bag Bhaktapur"
+    },
+    {
+      "no": 35,
+      "particular": "Full fitta jebra (145)",
+      "unit": "Pis",
+      "rate": 145,
+      "transport": 2,
+      "supplier": "LP bag Bhaktapur"
+    },
+    {
+      "no": 37,
+      "particular": "Full Fitta Jhola 1",
+      "unit": "Pis",
+      "rate": 65,
+      "transport": 2,
+      "supplier": "LP bags"
+    },
+    {
+      "no": 38,
+      "particular": "Full Fitta Jhola 2",
+      "unit": "Pis",
+      "rate": 75,
+      "transport": 2,
+      "supplier": "LP bags"
+    },
+    {
+      "no": 39,
+      "particular": "Full Fitta Jhola 3",
+      "unit": "Pis",
+      "rate": 85,
+      "transport": 2,
+      "supplier": "LP bags"
+    },
+    {
+      "no": 40,
+      "particular": "Full Fitta Jhola 6",
+      "unit": "Pis",
+      "rate": 145,
+      "transport": 2,
+      "supplier": "LP bags"
+    },
+    {
+      "no": 41,
+      "particular": "Full Fitta Jhola 4",
+      "unit": "Pis",
+      "rate": 95,
+      "transport": 2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 42,
+      "particular": "Full Fitta Jhola 5",
+      "unit": "Pis",
+      "rate": 115,
+      "transport": 2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 43,
+      "particular": "Full Fitta Jhola 7",
+      "unit": "Pis",
+      "rate": 125,
+      "transport": 2,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 44,
+      "particular": "Tiffin Bag",
+      "unit": "Pis",
+      "rate": 40,
+      "transport": 1,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 45,
+      "particular": "Paper cup 130ml (45pcs)",
+      "unit": "Roll",
+      "rate": 38,
+      "transport": 1,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 46,
+      "particular": "Paper cup 150ml",
+      "unit": "Roll",
+      "rate": 42,
+      "transport": 0,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 47,
+      "particular": "Paper cup 210ml Heavy",
+      "unit": "Roll",
+      "rate": 73,
+      "transport": 0,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 48,
+      "particular": "Paper cup 210ml Light",
+      "unit": "Roll",
+      "rate": 48,
+      "transport": 0,
+      "supplier": "J & J Manufacturing"
+    },
+    {
+      "no": 49,
+      "particular": "Paper cup 250ml",
+      "unit": "Roll",
+      "rate": 82,
+      "transport": 0,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 50,
+      "particular": "Plastic Cup 140ml",
+      "unit": "Roll",
+      "rate": 41,
+      "transport": 0,
+      "supplier": "Prafect Enterprises"
+    },
+    {
+      "no": 51,
+      "particular": "Plastic Cup 200ml",
+      "unit": "Roll",
+      "rate": 70,
+      "transport": 0,
+      "supplier": "Prafect Enterprises"
+    },
+    {
+      "no": 52,
+      "particular": "Plastic Cup 250ml",
+      "unit": "Roll",
+      "rate": 65,
+      "transport": 0,
+      "supplier": "Prafect Enterprises"
+    },
+    {
+      "no": 53,
+      "particular": "Plastic spoon (90 pcs)",
+      "unit": "Pkt",
+      "rate": 48,
+      "transport": 2,
+      "supplier": "Bindevasini plastic"
+    },
+    {
+      "no": 54,
+      "particular": "Plastic spoon (80 pcs)",
+      "unit": "Pkt",
+      "rate": 45,
+      "transport": 2,
+      "supplier": "Bindevasini plastic"
+    },
+    {
+      "no": 55,
+      "particular": "Plastic fork (95 pcs)",
+      "unit": "Pkt",
+      "rate": 48,
+      "transport": 0,
+      "supplier": "Bindevasini plastic"
+    },
+    {
+      "no": 56,
+      "particular": "Plastic Plate 9\" (20 pcs)",
+      "unit": "Pkt",
+      "rate": 80,
+      "transport": 0,
+      "supplier": "Prafect Enterprises"
+    },
+    {
+      "no": 57,
+      "particular": "Khande Thali (20 pcs)",
+      "unit": "Pkt",
+      "rate": 105,
+      "transport": 0,
+      "supplier": "Prafect Enterprises"
+    },
+    {
+      "no": 58,
+      "particular": "Sada Thali (20 pcs)",
+      "unit": "Pkt",
+      "rate": 105,
+      "transport": 0,
+      "supplier": "Prafect Enterprises"
+    },
+    {
+      "no": 59,
+      "particular": "Kachaura (95 pcs)",
+      "unit": "Pkt",
+      "rate": 65,
+      "transport": 1.5,
+      "supplier": "Prafect Enterprises"
+    },
+    {
+      "no": 60,
+      "particular": "Alu. Foil 700g",
+      "unit": "Roll",
+      "rate": 335,
+      "transport": 0,
+      "supplier": "J & J Manufacturing"
+    },
+    {
+      "no": 61,
+      "particular": "Alu. Foil 1000g",
+      "unit": "Roll",
+      "rate": 650,
+      "transport": 0,
+      "supplier": "J & J Manufacturing"
+    },
+    {
+      "no": 62,
+      "particular": "Alu. Container 450ml",
+      "unit": "Pkt",
+      "rate": 306,
+      "transport": 10,
+      "supplier": "J & J Manufacturing"
+    },
+    {
+      "no": 63,
+      "particular": "Alu. Container 650ml",
+      "unit": "Pkt",
+      "rate": 460,
+      "transport": 15,
+      "supplier": "J & J Manufacturing"
+    },
+    {
+      "no": 64,
+      "particular": "Paper Plate 6\"",
+      "unit": "Pkt",
+      "rate": 7,
+      "transport": 0,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 65,
+      "particular": "Paper Plate 8\"",
+      "unit": "Pkt",
+      "rate": 11.5,
+      "transport": 0,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 66,
+      "particular": "Paper Plate 9\"",
+      "unit": "Pkt",
+      "rate": null,
+      "transport": null,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 67,
+      "particular": "Paper Plate 10\"",
+      "unit": "Pkt",
+      "rate": 15.5,
+      "transport": 1,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 68,
+      "particular": "Paper Plate 12\"",
+      "unit": "Pkt",
+      "rate": 21,
+      "transport": 1,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 69,
+      "particular": "Paper Plate 10\" Premium",
+      "unit": "Pkt",
+      "rate": 35,
+      "transport": 1.3,
+      "supplier": "Bhardwaj Paper"
+    },
+    {
+      "no": 70,
+      "particular": "Duna tapari 7\"",
+      "unit": "Pkt",
+      "rate": 22,
+      "transport": 2,
+      "supplier": "Pokhara Paper"
+    },
+    {
+      "no": 71,
+      "particular": "Duna tapari 8\"",
+      "unit": "Pkt",
+      "rate": 25,
+      "transport": 2,
+      "supplier": "Pokhara Paper"
+    },
+    {
+      "no": 72,
+      "particular": "Alu. Bag Rider 6*8",
+      "unit": "Pkt",
+      "rate": 86.9,
+      "transport": 3,
+      "supplier": "Shivans Trade Import"
+    },
+    {
+      "no": 73,
+      "particular": "Alu. Bag Rider 7*9",
+      "unit": "Pkt",
+      "rate": 122.45,
+      "transport": 3,
+      "supplier": "Shivans Trade Import"
+    },
+    {
+      "no": 74,
+      "particular": "Tissue Sumi (Roll 40g)",
+      "unit": "Pkt",
+      "rate": 395,
+      "transport": 0,
+      "supplier": "Sumi Paper"
+    },
+    {
+      "no": 75,
+      "particular": "Tissue Sumi Popup 144",
+      "unit": "Pkt",
+      "rate": 2000,
+      "transport": 0,
+      "supplier": "Sumi Paper"
+    },
+    {
+      "no": 76,
+      "particular": "Tissue Paper (Napkin)",
+      "unit": "Pkt",
+      "rate": 525,
+      "transport": 0,
+      "supplier": "Sumi Paper"
+    },
+    {
+      "no": 77,
+      "particular": "Tooth pick (Dibba)",
+      "unit": "Pkt",
+      "rate": 27,
+      "transport": 0.5,
+      "supplier": "NC agro tech"
+    },
+    {
+      "no": 78,
+      "particular": "Tooth pick (Packet)",
+      "unit": "Pkt",
+      "rate": 73,
+      "transport": 1,
+      "supplier": "NC agro tech"
+    },
+    {
+      "no": 79,
+      "particular": "Sausage stick",
+      "unit": "Kg",
+      "rate": 250,
+      "transport": 5,
+      "supplier": "NC agro tech"
+    },
+    {
+      "no": 80,
+      "particular": "Straw long (100 pcs)",
+      "unit": "Pkt",
+      "rate": 67,
+      "transport": 0,
+      "supplier": "Yogesh Pokhrel"
+    },
+    {
+      "no": 81,
+      "particular": "Nylon Rope 2-24mm",
+      "unit": "Kg",
+      "rate": 250,
+      "transport": 9,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 82,
+      "particular": "Twin Rope (Muda dori)",
+      "unit": "Kg",
+      "rate": 275,
+      "transport": 9,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 83,
+      "particular": "Pata Dori Nylon",
+      "unit": "Kg",
+      "rate": 550,
+      "transport": 9,
+      "supplier": "Nepalgunj"
+    },
+    {
+      "no": 84,
+      "particular": "Pata Dori Parachute",
+      "unit": "Kg",
+      "rate": 655,
+      "transport": 15,
+      "supplier": "Daan general orders"
+    },
+    {
+      "no": 85,
+      "particular": "Nake Dori 8-10mm",
+      "unit": "Kg",
+      "rate": 95,
+      "transport": 0,
+      "supplier": "Everest abrasive"
+    },
+    {
+      "no": 86,
+      "particular": "Damlo Dori 12-20mm",
+      "unit": "Kg",
+      "rate": 90,
+      "transport": 7,
+      "supplier": "Everest abrasive"
+    },
+    {
+      "no": 87,
+      "particular": "Sutari Mayur",
+      "unit": "Kg",
+      "rate": 240,
+      "transport": 7,
+      "supplier": "Everest abrasive"
+    },
+    {
+      "no": 88,
+      "particular": "Sutari Gajab",
+      "unit": "Kg",
+      "rate": 90,
+      "transport": 7,
+      "supplier": "Everest abrasive"
+    },
+    {
+      "no": 89,
+      "particular": "Sutari Everest Egg",
+      "unit": "Kg",
+      "rate": 90,
+      "transport": 7,
+      "supplier": "Everest abrasive"
+    },
+    {
+      "no": 90,
+      "particular": "Guchha Sutali",
+      "unit": "Kg",
+      "rate": 130,
+      "transport": 10,
+      "supplier": "Everest abrasive"
+    },
+    {
+      "no": 91,
+      "particular": "Egg Sutali (Shree)",
+      "unit": "Kg",
+      "rate": 90,
+      "transport": 6,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 92,
+      "particular": "Shopping Bag Fabric 1 D-cut",
+      "unit": "Kg",
+      "rate": 200,
+      "transport": 11,
+      "supplier": "Inter tech"
+    },
+    {
+      "no": 93,
+      "particular": "Shopping Bag Fabric 2 D-cut",
+      "unit": "Kg",
+      "rate": 180,
+      "transport": 11,
+      "supplier": "Jay Pashupatinath"
+    },
+    {
+      "no": 94,
+      "particular": "HM Shopping Bag",
+      "unit": "Kg",
+      "rate": 195,
+      "transport": 6,
+      "supplier": "Daily Polymer"
+    },
+    {
+      "no": 95,
+      "particular": "LD Shopping Bag",
+      "unit": "Kg",
+      "rate": 220,
+      "transport": 6,
+      "supplier": "Daily Polymer"
+    },
+    {
+      "no": 96,
+      "particular": "BOPP Packing with seal",
+      "unit": "Kg",
+      "rate": 335,
+      "transport": 10,
+      "supplier": "Deepak plastic"
+    },
+    {
+      "no": 97,
+      "particular": "Nariwal jhadu 250g",
+      "unit": "Pcs",
+      "rate": 40,
+      "transport": 2,
+      "supplier": "Kushal Jhadu"
+    },
+    {
+      "no": 98,
+      "particular": "Nariwal jhadu 250g Wire",
+      "unit": "Pcs",
+      "rate": 35,
+      "transport": 2,
+      "supplier": "Bhawani Jhadu"
+    },
+    {
+      "no": 99,
+      "particular": "Nariwal jhadu 350g",
+      "unit": "Pcs",
+      "rate": 50,
+      "transport": 2,
+      "supplier": "Kushal Jhadu"
+    },
+    {
+      "no": 100,
+      "particular": "Amriso Kucho",
+      "unit": "Pcs",
+      "rate": 50,
+      "transport": 0,
+      "supplier": "local"
+    },
+    {
+      "no": 101,
+      "particular": "Nariwal jhadu 400g",
+      "unit": "Pcs",
+      "rate": 60,
+      "transport": 2,
+      "supplier": "Kushal Jhadu"
+    },
+    {
+      "no": 102,
+      "particular": "Check Tripal 90gsm",
+      "unit": "Sqmtr",
+      "rate": 2.2,
+      "transport": 0.1,
+      "supplier": "Inter tech"
+    },
+    {
+      "no": 103,
+      "particular": "Sha. Nepali Tripal 140gsm",
+      "unit": "Sqmtr",
+      "rate": 3,
+      "transport": 0.1,
+      "supplier": "Inter tech"
+    },
+    {
+      "no": 104,
+      "particular": "Sha. Nepali Tripal 140gsm",
+      "unit": "Sqmtr",
+      "rate": 3.3,
+      "transport": 0.01,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 105,
+      "particular": "Roopam Tripal 170gsm",
+      "unit": "Sqmtr",
+      "rate": 6.6,
+      "transport": 0.15,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 106,
+      "particular": "Sha. Tunnel 120gsm",
+      "unit": "Sqmtr",
+      "rate": 6.8,
+      "transport": 0.15,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 107,
+      "particular": "Shalimar orig. 170gsm",
+      "unit": "Sqmtr",
+      "rate": 7.4,
+      "transport": 0.15,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 108,
+      "particular": "Shalimar orig. 225gsm",
+      "unit": "Sqmtr",
+      "rate": 9.3,
+      "transport": 0.2,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 109,
+      "particular": "Sarathi Tunnel 120gsm",
+      "unit": "Sqmtr",
+      "rate": 5,
+      "transport": 0.15,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 110,
+      "particular": "Green Net 3*50m",
+      "unit": "Bundle",
+      "rate": 5500,
+      "transport": 100,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 111,
+      "particular": "Super pulin 120gsm",
+      "unit": "Sqmtr",
+      "rate": 5.8,
+      "transport": 0.15,
+      "supplier": "Shree plastic"
+    },
+    {
+      "no": 112,
+      "particular": "Silpulin 120gsm",
+      "unit": "Sqmtr",
+      "rate": 8.4,
+      "transport": 0.15,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 113,
+      "particular": "Dhoja pataka",
+      "unit": "Pkt",
+      "rate": 320,
+      "transport": 0,
+      "supplier": "ABS"
+    },
+    {
+      "no": 114,
+      "particular": "Cartoon tape 900g",
+      "unit": "",
+      "rate": null,
+      "transport": null,
+      "supplier": "ABS"
+    },
+    {
+      "no": 115,
+      "particular": "Selo Tape",
+      "unit": "",
+      "rate": null,
+      "transport": null,
+      "supplier": "ABS"
+    },
+    {
+      "no": 116,
+      "particular": "PVC Tape",
+      "unit": "",
+      "rate": null,
+      "transport": null,
+      "supplier": "ABS"
+    },
+    {
+      "no": 117,
+      "particular": "Masking Tape 1\"",
+      "unit": "",
+      "rate": null,
+      "transport": null,
+      "supplier": "ABS"
+    },
+    {
+      "no": 118,
+      "particular": "Masking Tape 2\"",
+      "unit": "",
+      "rate": null,
+      "transport": null,
+      "supplier": "ABS"
+    },
+    {
+      "no": 119,
+      "particular": "Rubber gloves green",
+      "unit": "Pairs",
+      "rate": 48,
+      "transport": 1,
+      "supplier": "Lotus"
+    },
+    {
+      "no": 120,
+      "particular": "Rubber gloves half orange",
+      "unit": "Pairs",
+      "rate": 40,
+      "transport": 1,
+      "supplier": "Lotus"
+    },
+    {
+      "no": 121,
+      "particular": "Rubber gloves full orange",
+      "unit": "Pairs",
+      "rate": 42,
+      "transport": 1,
+      "supplier": "Lotus"
+    },
+    {
+      "no": 122,
+      "particular": "Plastic shoe cover",
+      "unit": "Pairs",
+      "rate": 75,
+      "transport": 1,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 123,
+      "particular": "Raincoat Half (Shalimar)",
+      "unit": "Pcs",
+      "rate": 158,
+      "transport": 1.5,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 124,
+      "particular": "Raincoat Full set (Shalimar)",
+      "unit": "Pcs",
+      "rate": 275,
+      "transport": 1.5,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 125,
+      "particular": "Raincoat Half (Superpulin)",
+      "unit": "Pcs",
+      "rate": 120,
+      "transport": 1.5,
+      "supplier": "Prayas Chhata udhyog"
+    },
+    {
+      "no": 126,
+      "particular": "Raincoat Half (Junior)",
+      "unit": "Pcs",
+      "rate": 135,
+      "transport": 1.5,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 127,
+      "particular": "Raincoat Half (Sarathi)",
+      "unit": "Pcs",
+      "rate": 125,
+      "transport": 1.5,
+      "supplier": "Global Traders"
+    },
+    {
+      "no": 128,
+      "particular": "Bike Rope Flat 10/pkt",
+      "unit": "Pkt",
+      "rate": 40,
+      "transport": 0,
+      "supplier": "Stc Nepal"
+    },
+    {
+      "no": 129,
+      "particular": "Bike Rope Round 24/pkt",
+      "unit": "Pkt",
+      "rate": 25,
+      "transport": 0,
+      "supplier": "Stc Nepal"
+    },
+    {
+      "no": 130,
+      "particular": "Rubber Band zero",
+      "unit": "Kg",
+      "rate": 625,
+      "transport": 0,
+      "supplier": "Stc Nepal"
+    },
+    {
+      "no": 131,
+      "particular": "Rubber Band 1\"",
+      "unit": "Kg",
+      "rate": 500,
+      "transport": 8,
+      "supplier": "Stc Nepal"
+    },
+    {
+      "no": 132,
+      "particular": "Boot Polish Cherry",
+      "unit": "Dozen",
+      "rate": 325,
+      "transport": 10,
+      "supplier": "Prayas Chhata udhyog"
+    },
+    {
+      "no": 133,
+      "particular": "Boot Polish Bee & flower",
+      "unit": "Dozen",
+      "rate": 425,
+      "transport": 10,
+      "supplier": "Prayas Chhata udhyog"
+    },
+    {
+      "no": 134,
+      "particular": "Cotton mop 10 steel",
+      "unit": "Pcs",
+      "rate": 220,
+      "transport": 5,
+      "supplier": "Amrit bhurtel"
+    },
+    {
+      "no": 135,
+      "particular": "Cotton mop 10 steel (2)",
+      "unit": "Pcs",
+      "rate": 260,
+      "transport": 5,
+      "supplier": ""
+    },
+    {
+      "no": 136,
+      "particular": "Umbrella Net",
+      "unit": "Pcs",
+      "rate": 350,
+      "transport": 0,
+      "supplier": ""
+    },
+    {
+      "no": 137,
+      "particular": "Umbrella",
+      "unit": "Pcs",
+      "rate": 320,
+      "transport": 0,
+      "supplier": ""
+    },
+    {
+      "no": 138,
+      "particular": "Bike Cover",
+      "unit": "Pcs",
+      "rate": 375,
+      "transport": 5,
+      "supplier": ""
+    },
+    {
+      "no": 139,
+      "particular": "Tiffin Bag (2)",
+      "unit": "Pcs",
+      "rate": 45,
+      "transport": 1,
+      "supplier": ""
+    },
+    {
+      "no": 140,
+      "particular": "Padlock 40mm",
+      "unit": "Pcs",
+      "rate": 105,
+      "transport": 0,
+      "supplier": "Rajesh"
+    },
+    {
+      "no": 141,
+      "particular": "Padlock 50mm",
+      "unit": "Pcs",
+      "rate": 155,
+      "transport": 0,
+      "supplier": ""
+    },
+    {
+      "no": 142,
+      "particular": "Padlock 60mm",
+      "unit": "Pcs",
+      "rate": 245,
+      "transport": 0,
+      "supplier": ""
+    },
+    {
+      "no": 143,
+      "particular": "Padlock 65mm",
+      "unit": "Pcs",
+      "rate": 270,
+      "transport": 0,
+      "supplier": ""
+    },
+    {
+      "no": 144,
+      "particular": "Padlock 20mm",
+      "unit": "Pcs",
+      "rate": 37.5,
+      "transport": 0,
+      "supplier": ""
+    },
+    {
+      "no": 145,
+      "particular": "Padlock 32mm",
+      "unit": "Pcs",
+      "rate": 60,
+      "transport": 0,
+      "supplier": ""
+    },
+    {
+      "no": 146,
+      "particular": "Garbage Bag Roll (chinese)",
+      "unit": "Roll",
+      "rate": 85,
+      "transport": 2,
+      "supplier": ""
+    },
+    {
+      "no": 147,
+      "particular": "Garbage Bag Roll (chinese) 2",
+      "unit": "Roll",
+      "rate": 175,
+      "transport": 5,
+      "supplier": ""
+    },
+    {
+      "no": 148,
+      "particular": "Wrapper plastic 300g",
+      "unit": "Roll",
+      "rate": 155,
+      "transport": 5,
+      "supplier": "Garga Trading"
+    },
+    {
+      "no": 149,
+      "particular": "Wrapper plastic 1600g",
+      "unit": "Roll",
+      "rate": 460,
+      "transport": 10,
+      "supplier": "Garga Trading"
+    }
   ]
 }
