@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Register</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#6b7280;--line:#e6eaf0;--blue:#315efb;--blue2:#eef2ff;--green:#12805c;--red:#c2413b;--amber:#a16207;--shadow:0 8px 28px rgba(24,39,75,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{background:#101b35;color:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:19px;font-weight:750;letter-spacing:.2px}.brand small{display:block;color:#aab7d2;font-size:11px;font-weight:500;margin-top:2px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:9px;padding:9px 13px;font-weight:650;cursor:pointer;font:inherit}
+.primary{background:var(--blue);color:#fff}.light{background:#edf1f8;color:#25314a}.darkbtn{background:#263657;color:white}.danger{color:var(--red);background:#fff1f0}
+nav{display:flex;gap:6px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{background:transparent;color:#68738a;padding:10px 16px}nav button.active{background:var(--blue2);color:var(--blue)}
+main{max-width:1500px;margin:24px auto;padding:0 24px 40px}.page{display:none}.page.active{display:block}
+.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}.pagehead h1{font-size:23px;margin:0 0 4px}.sub{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:var(--shadow)}
+.metric-label{font-size:12px;color:var(--muted);font-weight:650}.metric{font-size:27px;font-weight:780;margin:7px 0 2px}.metric-note{font-size:11px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}.panel h3{margin:0 0 13px;font-size:15px}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fff;padding:13px;border:1px solid var(--line);border-radius:12px;margin-bottom:13px}
+input,select,textarea{border:1px solid #dce2ec;border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+.toolbar input{flex:1;min-width:190px}.toolbar select{min-width:135px}
+.tablewrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #edf0f5}th{background:#f8faff;color:#667085;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}td{font-size:13px}tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.num{text-align:right;font-variant-numeric:tabular-nums}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#eef2ff;color:#4057b8;font-size:11px;font-weight:700}
+.menu-cell{position:relative;text-align:center;width:48px}.dots{background:transparent;font-size:20px;padding:2px 8px;color:#536078}.menu{display:none;position:absolute;right:8px;top:35px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);z-index:8;min-width:145px;padding:5px}.menu.open{display:block}.menu button{display:block;width:100%;text-align:left;background:white;padding:8px 10px;font-size:12px}.menu button:hover{background:#f2f5fa}
+.empty{text-align:center;padding:35px;color:var(--muted)}.progress{height:8px;background:#edf0f5;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;background:var(--blue);width:0}
+.modalback{display:none;position:fixed;inset:0;background:#10182888;z-index:20;align-items:center;justify-content:center;padding:16px}.modalback.show{display:flex}.modal{background:#fff;border-radius:15px;padding:22px;width:min(680px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #0003}.modal h2{margin:0 0 16px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:#667085;font-weight:650}.field input,.field select{width:100%}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.notice{padding:10px 12px;border-radius:9px;background:#fff8e6;color:#865d0b;font-size:12px;margin:12px 0}
+.quicklist{display:flex;flex-direction:column;gap:10px}.quickrow{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}header{padding:15px}nav{padding:9px 12px;overflow:auto}main{padding:0 12px 30px}}
+@media(max-width:560px){.cards{grid-template-columns:1fr 1fr}.pagehead{display:block}.header-actions{margin-top:10px}.formgrid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff;color:#000;font-size:10px}header,nav,.no-print,.toolbar,.menu-cell,.modalback{display:none!important}
+ main{max-width:none;margin:0;padding:0}.page{display:none!important}.page.active{display:block!important}
+ .card,.panel,.tablewrap{box-shadow:none;border:1px solid #bbb;border-radius:0;break-inside:avoid}
+ .cards{grid-template-columns:repeat(4,1fr);gap:6px}.metric{font-size:18px}th,td{padding:5px 6px;font-size:9px}th{position:static;background:#eee!important}
+ table{white-space:normal}.pagehead h1{font-size:17px}.sub{color:#444}
+}
+.menu{position:fixed;right:auto;z-index:9999;max-width:min(220px,calc(100vw - 16px))}
+main{max-width:none}
+.navprint{margin-left:auto}nav button{white-space:nowrap;flex:none}
+.savebar{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.savebar span{margin-right:auto}
+.cattable td button{margin-right:4px}.handle{touch-action:none;cursor:grab;background:transparent;font-size:20px}button:disabled{opacity:.35}
+.tablewrap{-webkit-overflow-scrolling:touch}
+@media screen and (max-width:700px){
+ nav{padding:8px}nav button{padding:10px 12px}.navprint{margin-left:0}
+ main{margin:14px auto}
+ .toolbar>input,.toolbar>select{flex:1 1 100%}.toolbar>button{flex:1 1 40%}.toolbar>div:not(.fpanel){display:flex;flex-wrap:wrap;gap:6px}
+ .modalback{align-items:flex-end;padding:0}.modal{border-radius:15px 15px 0 0;padding:16px}
+ .formgrid{grid-template-columns:1fr}.pagehead>button{margin-top:10px;width:100%}
+}
+@media(pointer:coarse){button,input,select{min-height:44px}input,select{font-size:16px}input[type=checkbox]{min-height:22px;width:22px}.menu button{font-size:14px}}
+#sheets{position:absolute;left:-10000px;top:0;color:#000;background:#fff;font:8pt/1.2 Arial,sans-serif}
+.sheet{display:grid;grid-template-columns:repeat(2,139mm);gap:0;width:278mm;height:194mm;overflow:hidden}
+.mini{height:194mm;padding:0 3mm;overflow:hidden;border-right:1px dashed #999}
+.four .sheet{grid-template-columns:repeat(2,97mm);grid-template-rows:repeat(2,139mm);width:194mm;height:278mm;font-size:6pt}
+.four .mini{height:139mm;padding:1mm 2mm;border-bottom:1px dashed #999}
+.mini:nth-child(even){border-right:0}
+#sheets table{width:100%;border-collapse:collapse;white-space:normal;table-layout:auto}
+#sheets th,#sheets td{box-shadow:none;position:static;border:1px solid #999;padding:.5mm 1mm;font-size:inherit;text-transform:none;letter-spacing:0;background:#fff;color:#000;text-align:left;overflow-wrap:anywhere}
+#sheets th,#sheets .group td{font-weight:700;background:#eee}
+#sheets .r{text-align:right}.mhead{display:flex;justify-content:space-between;font-weight:700;margin-bottom:1mm}
+@media print{
+ body.listprint>:not(#sheets){display:none!important}
+ body.listprint #sheets{position:static}
+ #sheets{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sheet{break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}
+ #home .sub,#home .notice{display:none}
+}
+.fpanel{display:none;flex:1 1 100%;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px;border-top:1px solid var(--line);padding-top:10px;max-height:55vh;overflow:auto}
+.fpanel.open{display:grid}.fpanel label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}.fpanel>button{align-self:end}
+.toolbar .fpanel input,.toolbar .fpanel select{width:100%;min-width:0;flex:none}
+.tablewrap{max-width:100%;overflow-x:auto}
+th:last-child,td.menu-cell,.cattable td:last-child{position:sticky;right:0;background:#fff;box-shadow:-6px 0 8px -6px #0003}
+th:last-child{top:0;background:#f8faff;z-index:3}td.menu-cell{z-index:1}td.menu-cell:has(.menu.open){z-index:9}
+.xscroll{width:100%;margin:0 0 6px;padding:0;border:0;accent-color:var(--blue)}
+@media screen and (max-width:700px){th,td{padding:9px 8px}.toolbar>.ftoggle{flex:1 1 100%}
+ #itemTable td:nth-child(3),#costBody td:first-child{white-space:normal;min-width:150px}
+ .cattable{white-space:normal}.cattable th,.cattable td{padding:7px 5px}.cattable td button{padding:7px 8px}}
+@media print{.xscroll,.fpanel{display:none!important}}
+@media screen{
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Noto Sans Devanagari",Arial,sans-serif;background:#f5f5f7;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+nav{position:sticky;top:0;z-index:20;background:#fbfbfdcc;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid #0000001a;box-shadow:none}
+nav button,nav select{border:0;border-radius:980px;background:transparent;color:#1d1d1f;box-shadow:none}
+nav button.active{background:#1d1d1f;color:#fff;border:0}
+main{padding:0 clamp(12px,3vw,40px)}
+button,input,select{border-radius:12px;font-family:inherit}
+button.primary{background:#0071e3;border-color:#0071e3;border-radius:980px;padding-inline:20px}
+button.light{background:#e8e8ed;border-color:transparent;color:#1d1d1f;border-radius:980px}
+#items .toolbar,#costs .toolbar{background:transparent;border:0;box-shadow:none;padding:0;margin:14px 0}
+.toolbar>.primary{margin-right:auto}
+.fpanel{background:#fff;border:0;border-radius:18px;padding:16px}
+.tablewrap{background:#fff;border:0;border-radius:18px;box-shadow:0 4px 24px #0000000d;scrollbar-width:none}
+.tablewrap::-webkit-scrollbar{display:none}
+th,td{border-left:0;border-right:0;border-bottom:1px solid #e8e8ed;padding:14px 16px}
+th{background:#fff;color:#6e6e73;font-weight:600;text-transform:none;letter-spacing:0;font-size:13px}
+th:last-child{background:#fff}tbody tr:hover td{background:#f5f5f7}
+#itemTable th:first-child,#itemTable td:first-child{display:none}
+.xscroll{-webkit-appearance:none;appearance:none;background:transparent;height:24px;min-height:24px;margin:0 0 4px;cursor:grab}
+.xscroll::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:#e3e3e8}
+.xscroll::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb,64px);height:6px;border:0;border-radius:9px;background:#86868b}
+.xscroll::-moz-range-track{height:6px;border-radius:9px;background:#e3e3e8}
+.xscroll::-moz-range-thumb{width:var(--thumb,64px);height:6px;border:0;border-radius:9px;background:#86868b}
+.csvtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+}
+@media screen and (max-width:700px){#itemTable{min-width:0}#itemTable th,#itemTable td{padding:10px 6px;font-size:13px}#itemTable td:nth-child(2){white-space:normal;max-width:76px}#itemTable td:nth-child(3){min-width:136px;white-space:normal}th:last-child,td.menu-cell{width:44px;padding-inline:2px!important}#itemTable th:last-child{font-size:0}
+ main{padding:0 10px}th,td{padding:12px 10px}.toolbar>.primary,.toolbar>.ftoggle{flex:1 1 0;width:auto;margin:0}}
+#itemTable tr.sup td,tr.sup td{display:table-cell;background:#f0f6ff;color:#0066cc;font-weight:600;max-width:none;text-align:left}
+.rnform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rnform input:not([type=checkbox]),.rnform select{flex:1 1 180px;min-width:0}
+.rnrows{max-height:45vh;overflow:auto;margin-bottom:10px}.rnrows label{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #e8e8ed;overflow-wrap:anywhere}.rnrows small{display:block;color:#6e6e73}
+tbody tr.cat td,tbody tr.sup td{border-bottom:2.5px solid var(--c)}
+tbody tr.sup td{color:var(--c)}
+@media screen{#items .tablewrap,#costs .tablewrap{max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior-x:contain}
+#items thead th,#costs thead th{position:sticky;top:0;z-index:10;box-shadow:0 1px 0 #d2d2d7}#items thead th:last-child,#costs thead th:last-child{right:0;z-index:11}}
+#bulkAdd{width:min(480px,94vw);max-height:92dvh;border:0;border-radius:18px;padding:18px}#bulkAdd::backdrop{background:#0006}
+#bulkAdd label{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px}#bulkAdd input,#bulkAdd select,#bulkAdd textarea{width:100%;box-sizing:border-box;font:16px inherit;font-family:inherit;padding:9px;border:1px solid #d2d2d7;border-radius:10px}
+.baActions{display:flex;justify-content:flex-end;gap:8px}
+@media screen and (max-width:700px){.toolbar>.primary,.toolbar>.bulkbtn,.toolbar>.ftoggle{flex:1 1 0;padding-inline:8px;white-space:nowrap}}
+@media print{#bulkAdd{display:none!important}}
+.saveorder,.cancelorder,.arranging .toolbar>*{display:none!important}
+.arranging .toolbar>.saveorder,.arranging .toolbar>.cancelorder{display:inline-block!important}
+.arranging .menu-cell button{visibility:hidden}.handle{margin-right:6px}tr.dragging td{background:#dbeafe!important}
+@media screen and (max-width:700px){#items .toolbar>button{flex:1 1 40%!important}}
+.selonly,.selecting .selbtn,.selecting .toolbar>.primary:not(.selonly),.selecting .bulkbtn,.selecting .arrange{display:none!important}
+.selecting .toolbar>.selonly{display:inline-block!important}
+#items.selecting #itemTable th:first-child,#items.selecting #itemTable td:first-child{display:table-cell}
+#itemTable input[type=checkbox]{width:22px;height:22px}
+.dupbtn{color:#b42318!important;font-weight:600}.dupbtn[hidden]{display:none!important}
+.pop{width:min(520px,94vw);max-height:90dvh;border:0;border-radius:18px;padding:18px}.pop::backdrop{background:#0006}
+.pop label{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px}.pop label input,.pop label select{font-size:16px;padding:9px;border:1px solid #d2d2d7;border-radius:10px;width:100%;box-sizing:border-box}
+.dupgroup{border:1px solid #f3c2bd;border-radius:12px;padding:4px 10px;margin:8px 0}.dupgroup>div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0}.dupgroup small{display:block;color:#6e6e73}
+@media print{.pop{display:none!important}}
+#pvBar{display:none}.selecting .previewbtn{display:none!important}
+@media screen{
+ body.previewing{background:#d2d2d7}body.previewing>:not(#sheets):not(#pvBar){display:none!important}
+ body.previewing #pvBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;position:sticky;top:0;z-index:30;background:#fff;padding:10px;box-shadow:0 1px 6px #0002}
+ body.previewing #sheets{position:static;background:transparent;padding:12px;width:max-content;margin:auto}
+ body.previewing .sheet{background:#fff;margin:0 auto 14px;box-shadow:0 2px 12px #0003}
+ body.previewing #sheets.page-preview{width:auto;max-width:100%}
+ body.previewing .page-sheet{background:#fff;margin:0 auto 14px;padding:8mm;box-shadow:0 2px 12px #0003;overflow:visible}
+ body.previewing .page-copy{display:block!important;width:100%;max-width:none;margin:0;padding:0;background:#fff;color:#000}
+ body.previewing .page-copy .tablewrap{max-height:none!important;overflow:visible!important}
+ body.previewing .page-copy table{white-space:normal}
+}
+@media print{#pvBar{display:none!important}#sheets{zoom:1!important;padding:0!important;margin:0!important;width:auto!important}.sheet{margin:0!important;box-shadow:none!important}
+ body.listprint #sheets.page-preview{width:auto!important}.page-sheet{width:auto!important;min-height:0!important;margin:0!important;padding:0!important;box-shadow:none!important;break-after:auto;overflow:visible!important}
+ body.listprint #sheets .page-copy{display:block!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important}
+ body.listprint #sheets .page-copy .tablewrap{max-height:none!important;overflow:visible!important}
+ body.listprint #sheets .page-copy th{position:static!important}
+ body.listprint #sheets .cattable th:first-child,body.listprint #sheets .cattable td:first-child,body.listprint #sheets .cattable th:last-child,body.listprint #sheets .cattable td:last-child,body.listprint #sheets .savebar{display:none!important}
+}
+#sales .toolbar{display:flex;flex-wrap:wrap;gap:8px}#sales .toolbar input{flex:1 1 220px}
+.tier{display:flex;gap:10px;align-items:baseline;white-space:nowrap}.tier small.gain{color:#1a8f3c}.tier small.loss{color:#c5221f}
+.tierrow{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}.tierrow label{flex:1;min-width:0;margin:0!important}.tierrow button{min-height:44px}
+.pop label.rdAll{flex-direction:row;align-items:center;gap:8px}.pop label.rdAll input{width:22px}
+@media screen{#sales .tablewrap{max-height:calc(100dvh - 130px);overflow:auto}#sales thead th{position:sticky;top:0;z-index:10}#sales thead th:last-child{right:0;z-index:11}}
+@media screen and (max-width:700px){#salesTable th,#salesTable td{padding:9px 6px;font-size:13px}#salesTable td:first-child{white-space:nowrap;min-width:38px}#salesTable td:nth-child(2){white-space:normal;max-width:100px}#salesTable td:nth-child(3){white-space:normal;min-width:120px}#salesTable th:last-child,#salesTable td.menu-cell{width:auto}}
+@media print{#salesTable .no-print{display:none!important}}
+.prow{flex-direction:row!important;gap:10px!important;align-items:flex-start;border:1px solid #e8e8ed;border-radius:12px;padding:8px}.pop .prow input{width:22px}.prow small{display:block;color:#6e6e73}
+tr.plgroup td{background:#f0f6ff;font-weight:600;color:#0066cc}
+.plink{display:block;background:none;border:0;padding:2px 0;min-height:0!important;color:#0066cc;font-size:12px;font-weight:600;cursor:pointer}.plink::after{content:attr(data-label)}
+@media print{.plink{display:none!important}}
+.pop .cq{flex-direction:row;align-items:center;justify-content:space-between;border-bottom:1px solid #e8e8ed;padding:6px 0;margin:0}.pop .cq[hidden]{display:none}.pop .cq input{width:96px;flex:none}.cq small{display:block;color:#6e6e73}
+.cqbar{position:sticky;bottom:-18px;background:#fff;padding:10px 0}
+</style>
+</head>
+<body>
+<nav class="no-print">
+ <button class="active" data-page="home" onclick="showPage('home',this)">⌂ Dashboard</button>
+ <button data-page="items" onclick="showPage('items',this)">▤ Item List</button>
+ <button data-page="costs" onclick="showPage('costs',this)">₹ Purchase Costs</button>
+ <button data-page="sales" onclick="showPage('sales',this);renderSales()">🏷 Sales Rates</button>
+ <button data-page="settings" onclick="showPage('settings',this)">⚙ Settings</button>
+ <button class="light navprint" onclick="openPreview()">Print preview</button>
+ <select id="perSheet" aria-label="Pages per sheet" onchange="try{localStorage.setItem('kamal_per_sheet',this.value)}catch(e){}"><option value="2">2 pages per sheet</option><option value="4">4 pages per sheet (small text)</option></select>
+</nav>
+<main>
+<section id="home" class="page active">
+ <div class="pagehead"><div><h1>Dashboard</h1><div class="sub">Overview of your inventory and purchase costs</div></div><button class="primary no-print" onclick="openItem()">＋ Add New Item</button></div>
+ <div class="cards">
+  <div class="card"><div class="metric-label">TOTAL ITEMS</div><div class="metric" id="mItems">0</div><div class="metric-note">Unique item records</div></div>
+  <div class="card"><div class="metric-label">NEW ADDED THIS MONTH</div><div class="metric" id="mNew">0</div><div class="metric-note">Based on item creation date</div></div>
+  <div class="card"><div class="metric-label">TOTAL STOCK VALUE</div><div class="metric" id="mValue">Rs. 0.00</div><div class="metric-note">Physical quantity × landed cost</div></div>
+  <div class="card"><div class="metric-label">CATEGORIES</div><div class="metric" id="mCats">0</div><div class="metric-note">Categories in your register</div></div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><h3>Inventory tracking</h3>
+   <div class="quicklist">
+    <div class="quickrow"><span>Items with physical quantity entered</span><b id="mCounted">0</b></div>
+    <div class="progress"><span id="countProgress"></span></div>
+    <div class="quickrow"><span>Items missing purchase cost</span><b id="mMissing">0</b></div>
+    <div class="quickrow"><span>Items with stock quantity zero / blank</span><b id="mNoStock">0</b></div>
+    <div class="quickrow"><span>Potential duplicate item names</span><b id="mDupes">0</b></div>
+   </div>
+   <div class="notice">Stock value is calculated only where both physical quantity and total landed cost are entered. Blank values are not treated as zero-cost stock.</div>
+  </div>
+  <div class="panel"><h3>Category breakdown</h3><div id="categoryBreakdown" class="quicklist"></div></div>
+ </div>
+ <div class="panel" style="margin-top:15px"><h3>Recently added items</h3><div id="recentItems" class="quicklist"></div></div>
+</section>
+<section id="items" class="page">
+ <div class="pagehead"><div><h1>Item List</h1><div class="sub">Search, filter, sort and manage all inventory records</div></div><button class="primary no-print" onclick="openItem()">＋ Add Item</button></div>
+ <div class="toolbar no-print">
+  <input id="itemSearch" placeholder="Search item, size, category..." oninput="renderItems()">
+  <select id="catFilter" onchange="renderItems()"><option value="">All categories</option></select>
+  <select id="unitFilter" onchange="renderItems()"><option value="">All units</option></select>
+  <select id="stockFilter" onchange="renderItems()"><option value="">All stock status</option><option value="entered">Physical count entered</option><option value="missing">Physical count missing</option><option value="difference">Has difference</option></select>
+  <select id="sortItems" onchange="renderItems()"><option value="category">Sort: Category order</option><option value="name">Sort: Item name</option><option value="newest">Sort: Recently added</option><option value="stock">Sort: Physical stock</option></select>
+  <button class="light" onclick="clearItemFilters()">Clear filters</button>
+  <button class="light" onclick="selectVisible()">Select visible</button>
+  <button class="light" onclick="printCurrent()">Print / PDF</button>
+ </div>
+ <div class="toolbar no-print" style="justify-content:space-between"><span class="muted" id="itemCountLabel">0 items</span><div><button class="light" onclick="bulkDelete()">Delete selected</button><button class="light" onclick="exportCSV()">Export CSV</button><button class="light" onclick="document.getElementById('csvFile').click()">Import CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden onchange="importCSV(event)"></div></div>
+ <div class="tablewrap"><table id="itemTable"><thead><tr><th class="no-print"><input type="checkbox" id="selectAll" onchange="toggleAll(this.checked)"></th><th>Category</th><th>Item name</th><th>Size</th><th>Unit</th><th class="num">Book stock</th><th class="num">Physical stock</th><th class="num">Difference</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead><tbody id="itemBody"></tbody></table></div>
+</section>
+<section id="costs" class="page">
+ <div class="pagehead"><div><h1>Purchase Costs</h1><div class="sub">Manage purchase rate, transportation and additional costs per unit</div></div><button class="primary no-print" onclick="openCostForNew()">＋ Add Cost Record</button></div>
+ <div class="toolbar no-print">
+  <input id="costSearch" placeholder="Search item..." oninput="renderCosts()">
+  <select id="costCatFilter" onchange="renderCosts()"><option value="">All categories</option></select>
+  <select id="costStatus" onchange="renderCosts()"><option value="">All cost records</option><option value="complete">Complete costs</option><option value="missing">Missing cost details</option></select>
+  <select id="costSort" onchange="renderCosts()"><option value="category">Sort: Category order</option><option value="name">Sort: Item name</option><option value="rateHigh">Highest landed cost</option><option value="rateLow">Lowest landed cost</option></select>
+  <button class="light" onclick="clearCostFilters()">Clear filters</button><button class="light" onclick="printCurrent()">Print / PDF</button>
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>Item name</th><th>Category</th><th>Size</th><th>Purchase rate</th><th>Transportation</th><th>Other cost</th><th>Total landed cost</th><th>Cost unit</th><th class="no-print">Actions</th></tr></thead><tbody id="costBody"></tbody></table></div>
+ <div class="notice">Enter costs per the item's stock unit (for example, Rs. per kg, pcs, pack or roll). Total landed cost = purchase rate + transportation + other cost. This page does not invent or assume missing rates.</div>
+</section>
+<section id="sales" class="page">
+ <div class="toolbar no-print"><input id="salesSearch" placeholder="Search item, size, supplier..." oninput="renderSales()"><select id="salesCat" onchange="renderSales()" aria-label="Category"></select><select id="salesShow" onchange="renderSales()" aria-label="Show"><option value="">All items</option><option value="hideProfit">All items · Hide profit</option><option value="set">With sale rate</option><option value="unset">No sale rate</option></select></div>
+ <div class="tablewrap"><table id="salesTable"><thead id="salesHead"></thead><tbody id="salesBody"></tbody></table></div>
+</section>
+<section id="settings" class="page">
+ <div class="panel"><h3>Purchase rates for all inventory products</h3><p class="sub">Every item in the register appears here, including products not present in the imported supplier price list. Use Edit costs to update its purchase rate, transport, other cost, or supplier.</p><input id="inventoryRateSearch" placeholder="Search any product, category or supplier..." oninput="drawInventoryRates()" style="width:100%;margin-bottom:8px"><div class="tablewrap" style="max-height:60vh"><table id="inventoryRateTable"><thead><tr><th>Product</th><th>Category</th><th>Supplier</th><th>Unit</th><th>Purchase rate</th><th>Transport</th><th>Other</th><th>Total landed</th><th>Action</th></tr></thead><tbody id="inventoryRateBody"></tbody></table></div></div>
+ <div class="panel no-print" style="margin:0 0 16px">
+  <h3>Cloud storage · GitHub</h3>
+  <p class="sub">Connect this register to a secure Cloudflare Worker. Your stock data will be stored in a JSON file in your private GitHub repository. Local browser storage remains as a fallback.</p>
+  <div class="formgrid" style="margin-top:12px">
+   <div class="field"><label for="cloudEndpoint">Cloudflare Worker URL</label><input id="cloudEndpoint" type="url" placeholder="https://your-worker.workers.dev"></div>
+   <div class="field"><label for="cloudKey">Admin access key</label><input id="cloudKey" type="password" autocomplete="off" placeholder="Worker ADMIN_KEY"></div>
+  </div>
+  <div class="savebar">
+   <span class="muted" id="cloudStatus" role="status">Not connected · Local storage active</span>
+   <button class="light" type="button" onclick="cloudConnect()">Connect / Load cloud data</button>
+   <button class="primary" type="button" onclick="cloudPublish()">Publish local data to GitHub</button>
+   <button class="light" type="button" onclick="cloudSyncNow()">Sync now</button>
+  </div>
+  <p class="sub" style="margin:10px 0 0;font-size:12px">Do not share your admin key. The key is kept in this browser's session only. GitHub credentials stay in Cloudflare Worker secrets and are never sent to the browser.</p>
+ </div>
+<div class="pagehead"><div><h1>Settings</h1><div class="sub">Category names and display order</div></div><button class="primary no-print" onclick="addCat()">＋ Add Category</button></div>
+ <div class="tablewrap"><table class="cattable"><thead><tr><th>Drag</th><th>Category</th><th>Order</th><th>Action</th></tr></thead><tbody id="catBody"></tbody></table></div>
+ <div class="savebar"><span class="muted" id="catStatus" role="status"></span><button class="light" onclick="discardCats()">Discard changes</button><button class="primary" onclick="saveCats()">Save changes</button></div>
+ <div class="panel" style="margin-top:15px"><h3>Rename in bulk</h3><p class="sub">Find a word or name, untick anything to leave as it is, then rename.</p>
+  <div class="rnform"><input id="rnFind" placeholder="Find word or name"><input id="rnTo" placeholder="Replace with"><select id="rnField" aria-label="Look in"><option value="name">Item name</option><option value="size">Size</option><option value="supplier">Supplier</option><option value="unit">Unit</option><option value="remarks">Remarks</option></select><label><input type="checkbox" id="rnCase"> Match capitals</label><button class="light" onclick="findRename()">Preview matches</button></div><div id="rnList"></div></div>
+ <div class="panel" style="margin-top:15px"><h3>Backup and restore</h3><p><button class="light" type="button" onclick="resetOrder()">Reset item order to default</button></p><p><button class="light" type="button" onclick="undoCsv()">Restore list from before the CSV update</button></p><p class="sub">A backup file holds your items and category order.</p>
+  <button class="light" onclick="exportBackup()">Backup</button> <button class="light" onclick="$('restoreFile').click()">Restore</button>
+  <input id="restoreFile" type="file" accept="application/json" hidden onchange="restoreBackup(event)"></div>
+</section>
+</main>
+<div class="modalback" id="itemModal"><div class="modal">
+ <h2 id="itemModalTitle">Add item</h2>
+ <div class="formgrid">
+  <div class="field"><label>Category *</label><select id="fCategory" required></select></div>
+  <div class="field"><label>Item name *</label><input id="fName" placeholder="Item name" required></div>
+  <div class="field"><label>Supplier / Manufacturer</label><input id="fSupplier" list="supplierList" placeholder="Optional"><datalist id="supplierList"></datalist></div>
+  <div class="field"><label>Size / Variant</label><input id="fSize" placeholder="e.g. 1 kg, 9×12"></div>
+  <div class="field"><label>Unit</label><input id="fUnit" placeholder="kg, pcs, pack..."></div>
+  <div class="field"><label>Book stock</label><input id="fBook" type="number" step="any" placeholder="Optional"></div>
+  <div class="field"><label>Physical stock</label><input id="fPhysical" type="number" step="any" placeholder="Optional"></div>
+  <div class="field"><label>Remarks</label><input id="fRemarks" placeholder="Optional"></div>
+  <div class="field"><label>Purchase rate (Rs.)</label><input id="fRate" type="number" step="any" min="0" placeholder="Optional"></div>
+  <div class="field"><label>Transportation cost (Rs.)</label><input id="fTransport" type="number" step="any" min="0" placeholder="Optional"></div>
+  <div class="field"><label>Other cost (Rs.)</label><input id="fOther" type="number" step="any" min="0" placeholder="Optional"></div>
+ </div>
+ <div class="field" id="newSaleRateSection" style="margin-top:14px"><label>Sale rates (optional)</label><div id="newTierRows"></div><button class="light" type="button" onclick="addTier({},'newTierRows')">＋ Add quantity level</button><small class="muted">Set a quantity and sale rate for each level. Existing item sale rates are managed on the Sales Rates page.</small></div>
+ <div class="notice" id="duplicateNotice" style="display:none"></div>
+ <div class="modal-actions"><button class="light" onclick="closeModal()">Cancel</button><button class="primary" onclick="saveItem()">Save item</button></div>
+</div></div>
+<dialog id="bulkAdd" aria-labelledby="baTitle"><h3 id="baTitle">Add one item in many sizes</h3>
+ <label>Category<select id="baCat"></select></label>
+ <label>Item name<input id="baName" placeholder="e.g. SP1 Plastic Bag"></label>
+ <label>Supplier / Manufacturer<input id="baSup" list="supplierList" placeholder="Optional"></label>
+ <label>Unit<input id="baUnit" value="kg"></label>
+ <label>Copy sizes from<select id="baCopy" onchange="copySizes()"></select></label>
+ <label>Sizes (one per line)<textarea id="baSizes" rows="7"></textarea></label>
+ <div class="baActions"><button class="light" type="button" onclick="$('bulkAdd').close()">Cancel</button><button class="primary" type="button" onclick="saveBulk()">Add all sizes</button></div></dialog>
+<dialog id="dupDlg" class="pop" aria-labelledby="ddTitle"><h3 id="ddTitle">Duplicate items</h3><p>Items with the same name need a different size. Rename one, change its size, or remove exact copies.</p><div id="dupList"></div><div class="baActions"><button class="light" type="button" onclick="$('dupDlg').close()">Close</button></div></dialog>
+<dialog id="bulkEdit" class="pop" aria-labelledby="beTitle"><h3 id="beTitle">Edit items</h3><p>Only the fields you fill in are changed.</p>
+ <label>Category<select id="beCat"></select></label><label>Item name<input id="beName" placeholder="Keep as is"></label><label>Size<input id="beSize" placeholder="Keep as is"></label><label>Unit<input id="beUnit" placeholder="Keep as is"></label><label>Supplier / Manufacturer<input id="beSup" placeholder="Keep as is"></label>
+ <label>Book stock<input id="beBook" type="number" step="any"></label><label>Physical stock<input id="bePhysical" type="number" step="any"></label><label>Purchase rate (Rs.)<input id="beRate" type="number" step="any" min="0"></label><label>Transport (Rs.)<input id="beTransport" type="number" step="any" min="0"></label><label>Other cost (Rs.)<input id="beOther" type="number" step="any" min="0"></label><label>Remarks<input id="beRemarks" placeholder="Keep as is"></label>
+ <div class="baActions"><button class="light" type="button" onclick="$('bulkEdit').close()">Cancel</button><button class="primary" type="button" onclick="saveBulkEdit()">Apply changes</button></div></dialog>
+<dialog id="rateDlg" class="pop" aria-labelledby="rdTitle"><h3 id="rdTitle">Sale rates</h3><p id="rdInfo"></p><div id="tierRows"></div>
+ <details id="rdHistoryDetails"><summary>Previous sale rates</summary><div id="rdHistory" class="notice"></div></details>
+ <button class="light" type="button" onclick="addTier()">＋ Add quantity level</button>
+ <p><label class="rdAll"><input type="checkbox" id="rdAll"> <span id="rdAllText"></span></label></p>
+ <div class="baActions"><button class="light" type="button" onclick="$('rateDlg').close()">Cancel</button><button class="primary" type="button" onclick="saveRates()">Save rates</button></div></dialog>
+<dialog id="priceDlg" class="pop" aria-labelledby="pdTitle"><h3 id="pdTitle">Supplier prices</h3><p id="pdInfo"></p><p>The selected price is the primary rate used for stock amount.</p><div id="pdList"></div>
+ <h4>Edit selected price</h4><label>Date<input type="date" id="epDate"></label><label>Supplier<input id="epSup"></label><label>Price is per<input id="epUnit"></label><label>Purchase rate<input type="number" step="any" id="epRate"></label><label>Transport<input type="number" step="any" id="epTr"></label><label>Other<input type="number" step="any" id="epOther"></label>
+ <div class="baActions"><button class="light" type="button" onclick="deletePrice()">Delete selected price</button><button class="primary" type="button" onclick="savePriceEdit()">Save selected price</button></div>
+ <h4>Add a new price</h4><label>Copy from price list<select id="npLine" onchange="fillLine()"></select></label><label>Date<input type="date" id="npDate"></label><label>Supplier<input id="npSup"></label><label>Price is per<input id="npUnit"></label><label>Purchase rate<input type="number" step="any" id="npRate"></label><label>Transport<input type="number" step="any" id="npTr"></label><label>Other<input type="number" step="any" id="npOther"></label><label class="rdAll"><input type="checkbox" id="npUse" checked> Make this the primary rate</label>
+ <div class="baActions"><button class="light" type="button" onclick="$('priceDlg').close()">Close</button><button class="primary" type="button" onclick="addPrice()">Add price</button></div></dialog>
+<dialog id="countDlg" class="pop" aria-labelledby="cdTitle"><h3 id="cdTitle">Enter stock quantities</h3><p>Type the physical stock you have. Leave the others blank.</p><input id="cqSearch" placeholder="Search item or category..." oninput="filterCount()" style="width:100%;box-sizing:border-box;margin-bottom:8px"><div id="cqList"></div>
+ <div class="baActions cqbar"><button class="light" type="button" onclick="$('countDlg').close()">Cancel</button><button class="primary" type="button" onclick="saveCount()">Save quantities</button></div></dialog>
+<div id="pvBar"><b id="pvInfo"></b><select id="pvLayout" aria-label="Pages per sheet" onchange="$('perSheet').value=this.value;$('perSheet').onchange();drawPreview()"><option value="2">2 pages per sheet</option><option value="4">4 pages per sheet</option></select><button class="primary" type="button" onclick="window.print()">Print / Save PDF</button><button class="light" type="button" onclick="closePreview()">Close</button></div>
+<script>
+const RAW = `Plastic Bag|ST Bag (Tulsi Jhola) - रातो झोला|1/2 kg|kg
+Plastic Bag|ST Bag (Tulsi Jhola) - ST bag|1 kg|kg
+Plastic Bag|ST Bag (Tulsi Jhola) - ST bag|2 kg|kg
+Plastic Bag|ST Bag (Tulsi Jhola) - ST bag|3 kg|kg
+Plastic Bag|ST Bag (Tulsi Jhola) - ST bag|5 kg|kg
+Plastic Bag|TPT Hariyo Bag|30kg (21*35)|kg
+Plastic Bag|Gaida Chap Bag|1kg|kg
+Plastic Bag|Gaida Chap Bag|2kg|kg
+Plastic Bag|Gaida Chap Bag|3kg|kg
+Plastic Bag|Gaida Chap Bag|5kg|kg
+Plastic Bag|Kanxi LD Bag|1kg|kg
+Plastic Bag|Kanxi LD Bag|2kg|kg
+Plastic Bag|Kanxi LD Bag|3kg|kg
+Plastic Bag|Kanxi LD Bag|5kg|kg
+Plastic Bag|Fresh Bag (LD झोला) - LD झोला|1/2 kg|kg
+Plastic Bag|Fresh Bag (LD झोला) - LD bag|1 kg|kg
+Plastic Bag|Fresh Bag (LD झोला) - LD bag|2 kg|kg
+Plastic Bag|Fresh Bag (LD झोला) - LD bag|3 kg|kg
+Plastic Bag|Fresh Bag (LD झोला) - LD bag|5 kg|kg
+Plastic Bag|Fresh Bag (LD झोला) - LD bag|10kg|kg
+Plastic Bag|Fresh Bag (LD झोला) - LD bag|15kg|kg
+Plastic Bag|Normal Bag (नोर्मल) - Normal झोला|1/2 kg|kg
+Plastic Bag|Normal Bag (नोर्मल) - Normal|1 kg|kg
+Plastic Bag|Normal Bag (नोर्मल) - Normal|2 kg|kg
+Plastic Bag|Normal Bag (नोर्मल) - Normal|3 kg|kg
+Plastic Bag|Normal Bag (नोर्मल) - Normal|5 kg|kg
+Plastic Bag|HM Bag (ननलो झोला) - HM bag|1/2 kg|kg
+Plastic Bag|HM Bag (ननलो झोला) - HM bag|1 kg|kg
+Plastic Bag|HM Bag (ननलो झोला) - HM bag|2 kg|kg
+Plastic Bag|HM Bag (ननलो झोला) - HM bag|3 kg|kg
+Plastic Bag|HM Bag (ननलो झोला) - HM bag|5 kg|kg
+Plastic Bag|HM Bag (ननलो झोला) - HM bag|8kg|kg
+Plastic Bag|HM Bag (ननलो झोला) - HM bag|10kg|kg
+Plastic Bag|Ld Jhola Kalika|1 kg|kg
+Plastic Bag|Ld Jhola Kalika|2 kg|kg
+Plastic Bag|Ld Jhola Kalika|3 kg|kg
+Plastic Bag|Ld Jhola Kalika|5 kg|kg
+Plastic Bag|Ld Jhola Kalika|8 kg|kg
+Plastic Bag|Ld Jhola Kalika|10 kg|kg
+Plastic Bag|हात्तीछाप झोला (Hatichap)|1 kg|kg
+Plastic Bag|हात्तीछाप झोला (Hatichap)|2 kg|kg
+Plastic Bag|हात्तीछाप झोला (Hatichap)|3 kg|kg
+Plastic Bag|हात्तीछाप झोला (Hatichap)|5 kg|kg
+Packing Plastic|Ld Packing|3x4|inch
+Packing Plastic|Ld Packing|4x5|inch
+Packing Plastic|Ld Packing|5x7|inch
+Packing Plastic|Ld Packing|6x8|inch
+Packing Plastic|Ld Packing|7x10|inch
+Packing Plastic|Ld Packing|9x12|inch
+Packing Plastic|Ld Packing|10x14|inch
+Packing Plastic|Ld Packing|12*18|inch
+Packing Plastic|Ld Packing|18*30|inch
+Packing Plastic|Bopp Packing [fancy packing]|S|kg
+Packing Plastic|Bopp Packing [fancy packing]|M|kg
+Packing Plastic|Bopp Packing [fancy packing]|L|kg
+Packing Plastic|Clean Film Wrapping|S|pcs
+Packing Plastic|Clean Film Wrapping|L|pcs
+Packing Plastic|PP packing|All Sizes (8*10)|kg
+Packing Plastic|Agro Tree/plant Pouch (Biruwa)|All Sizes|kg
+Plastic Roll & Bora|ओढने प्लास्टिक सादा|200 gsm|kg
+Plastic Roll & Bora|ओढने प्लास्टिक Mix TPt|200 gsm|kg
+Plastic Roll & Bora|ओढने प्लास्टिक फ्रेस|200 gsm|kg
+Plastic Roll & Bora|ओढने प्लास्टिक फ्रेस|500 gsm|kg
+Plastic Roll & Bora|Grabage- Black Bag [नगरपालिका]|Standard|kg
+Plastic Roll & Bora|Grabage- Green Bag [Home Bin]|Standard|kg
+Plastic Roll & Bora|Grabage Bag Tearable Roll|Small|pcs
+Plastic Roll & Bora|Grabage Bag Tearable Roll|Large|pcs
+Plastic Roll & Bora|White Roll Meter Sheet|3 ft|roll/kg
+Plastic Roll & Bora|White Roll Meter Sheet|4 ft|roll/kg
+Plastic Roll & Bora|Black Roll Sheet|3 ft|roll/kg
+Plastic Roll & Bora|Black Roll Sheet|4 ft|roll/kg
+Plastic Roll & Bora|Mulching Roll|Standard|kg
+Plastic Roll & Bora|Dhalan Plastic|Standard|kg
+Plastic Roll & Bora|PP Woven Fabrics (Bora) - Dana Bora|Standard|pcs
+Plastic Roll & Bora|PP Woven Fabrics (Bora) - Fancy Bora|Standard|pcs
+Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|8*10 (vvs)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|9*12(vs)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|10*14(s)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|12*16(m)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|14*18(l)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|16*20(xl)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|18*22(xxl)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|8*10 (vvs)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|9*12(vs)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|10*14(s)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|12*16(m)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|14*18(l)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|16*20(xl)|kg
+Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|18*22(xxl)|kg
+Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Tiffin Bag|pcs
+Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 1|pcs
+Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 2|pcs
+Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 3|pcs
+Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 4|pcs
+Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 5|pcs
+Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 6|pcs
+Shopping/Fancy Bag & Jebra|सादा फिता वाला जेब्रा|Size 7|pcs
+Shopping/Fancy Bag & Jebra|सादा फिता वाला जेब्रा|Size 8|pcs
+Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 1|pcs
+Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 2|pcs
+Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 3|pcs
+Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 4|pcs
+Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 5|pcs
+Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 6|pcs
+Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 7|pcs
+Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|8*10 (vvs)|pcs
+Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|9*12(vs)|pcs
+Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|10*14(s)|pcs
+Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|12*16(m)|pcs
+Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|14*18(l)|pcs
+Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|16*20(xl)|pcs
+Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|18*22(xxl)|pcs
+Rain Coat & Bike Cover|Shalimar RainCoat|Junior|pcs
+Rain Coat & Bike Cover|Shalimar RainCoat|Single|pcs
+Rain Coat & Bike Cover|Shalimar RainCoat|Full Set|pcs
+Rain Coat & Bike Cover|Tandon|Single|pcs
+Rain Coat & Bike Cover|Tandon (Eco paulin)|Full Set|pcs
+Rain Coat & Bike Cover|Sarathi|Single|pcs
+Rain Coat & Bike Cover|Sarathi|Full Set|pcs
+Rain Coat & Bike Cover|SuperMan Raincoat|Single|pcs
+Rain Coat & Bike Cover|Silpaulin|Single|pcs
+Rain Coat & Bike Cover|Bike Cover - Shalimar Bike Cover|Standard|pcs
+Tripal|ITPPL Check Pal|6*9|sq.ft
+Tripal|ITPPL Check Pal|9*12|sq.ft
+Tripal|ITPPL Check Pal|12*15|sq.ft
+Tripal|ITPPL Check Pal|15*18|sq.ft
+Tripal|ITPPL Check Pal|18*24|sq.ft
+Tripal|Shalimar Nepali - ITPPL Nepali Tripal|6*9|sq.ft
+Tripal|Shalimar Nepali - ITPPL Nepali Tripal|9*12|sq.ft
+Tripal|Shalimar Nepali - ITPPL Nepali Tripal|12*15|sq.ft
+Tripal|Shalimar Nepali - ITPPL Nepali Tripal|15*18|sq.ft
+Tripal|Shalimar Nepali - ITPPL Nepali Tripal|18*24|sq.ft
+Tripal|Shalimar Nepali - ITPPL Nepali Tripal|18*30|sq.ft
+Tripal|Shalimar Nepali - ITPPL Nepali Tripal (Black)|18*30|sq.ft
+Tripal|Indian Orange/Blue Tripal - Rupam Tripal|6*9|sq.ft
+Tripal|Indian Orange/Blue Tripal - Rupam Tripal|9*12|sq.ft
+Tripal|Indian Orange/Blue Tripal - Rupam Tripal|12*15|sq.ft
+Tripal|Indian Orange/Blue Tripal - Rupam Tripal|12*18|sq.ft
+Tripal|Indian Orange/Blue Tripal - Rupam Tripal|15*18|sq.ft
+Tripal|Indian Orange/Blue Tripal - Rupam Tripal|18*24|sq.ft
+Tripal|Indian Orange/Blue Tripal - Rupam Tripal|18*30|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|9*12|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|9*12|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|12*15|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|12*15|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|15*18|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|15*18|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|18*24|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|18*24|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|18*30|sq.ft
+Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|18*30|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|9*12|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|9*12|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|12*15|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|12*15|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|15*18|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|15*18|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|18*24|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|18*24|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|18*30|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|18*30|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|18*36|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|18*36|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|20*40 (6*12m)|sq.ft
+Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|20*40 (6*12m)|sq.ft
+Tripal|Shalimar Indian Tunnel Cutting (Blue)|10ft|sq.ft
+Tripal|Tunnel Tripal - Silpaulin Indian Tunnel|18*36|sq.ft
+Rope|PP Dori - Nake Dori|Standard|kg
+Rope|PP Dori - Damlo Dori|6 mm|kg
+Rope|PP Dori - Damlo Dori|8 mm|kg
+Rope|PP Dori - Damlo Dori|10 mm|kg
+Rope|PP Dori - Damlo Dori|12 mm|kg
+Rope|PP Dori - Damlo Dori|16 mm|kg
+Rope|PP Dori - Damlo Dori|18 mm|kg
+Rope|Nilon Dori Ramro|4/6 mm|kg
+Rope|Nilon Dori Ramro||kg
+Rope|Nilon Dori Ramro|8 mm|kg
+Rope|Nilon Dori Ramro|10 mm|kg
+Rope|Nilon Dori Ramro|12 mm|kg
+Rope|Nilon Dori Ramro|14 mm|kg
+Rope|Nilon Dori Ramro|16 mm|kg
+Rope|Nilon Dori Ramro|18 mm|kg
+Rope|Other Dori - Ramro Seto Pata Dori|Standard|kg
+Rope|Other Dori - Bike Rope च्याप्लो|Standard|pcs
+Rope|Other Dori - Bike Rope गोलो|Small|pcs
+Rope|Other Dori - Bike Rope गोलो|Big|pcs
+Rope|Sutali Dori - Golo Poka Sutali|Standard|kg
+Rope|Sutali Dori - Gajab Sutali|Standard|kg
+Rope|Sutali Dori - Anda Sutali|Standard|kg
+Rope|Sutali Dori - Mayur Fresh Sutali|Standard|kg
+Rope|Choya|Standard|kg
+Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 6|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 7|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 8|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 9|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 10|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 12|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Duna Tapari with silver plating|No. 7|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Duna Tapari with silver plating|No. 8|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Plate Sadha|Small (सानो)|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Plate Sadha|Large (ठूलो)|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Plate Khande|Small (सानो)|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Plate Khande|Large (ठूलो)|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Plastic Spoon|Standard|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Plastic Forks|Standard|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Plastic Kachaura|Standard|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Tooth Pick|Box|pcs
+Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Tooth Pick|Packets|pcs
+Aluminium Products|Alu. Container|450 ml - 80 pcs pack|pack
+Aluminium Products|Alu. Container|450 ml - 100 pcs pack|pack
+Aluminium Products|Alu. Container|660 ml - 80 pcs pack|pack
+Aluminium Products|Alu. Container|660 ml - 100 pcs pack|pack
+Aluminium Products|Alu. Foil Or Silver paper/roll|700 gm|roll
+Aluminium Products|Alu. Foil Or Silver paper/roll|1 kg|roll
+Plastic Straw|Straw|Normal|pkt
+Plastic/Paper Glass|Paper Cup|130 ml|pcs
+Plastic/Paper Glass|Paper Cup|180 ml|pcs
+Plastic/Paper Glass|Paper Cup|210 ml|pcs
+Plastic/Paper Glass|Paper Cup|250 ml|pcs
+Plastic/Paper Glass|Plastic Glass|130 ml|pcs
+Plastic/Paper Glass|Plastic Glass|200 ml|pcs
+Plastic/Paper Glass|Plastic Glass|250 ml|pcs
+Plastic/Paper Glass|Plastic Glass|250 ml thick|pcs
+Napkin/Tissue Paper|Napkin Tissue|Small Packet (50 pcs)|packet
+Napkin/Tissue Paper|Napkin Tissue|Large Packet (100 pcs)|packet
+Napkin/Tissue Paper|Popup Tissue Paper - Sumi Popup|144 pcs|packet
+Napkin/Tissue Paper|Popup Tissue Paper - Sumi Popup|250 pcs|packet
+Napkin/Tissue Paper|Popup Tissue Paper - Sumi Popup|25 pcs|packet
+Napkin/Tissue Paper|Popup Tissue Paper - White Rabbit|Standard|packet
+Napkin/Tissue Paper|Toilet Paper - Sumi Toilet Paper(10 *10 =100pcs)|S|packet
+Napkin/Tissue Paper|Toilet Paper - Sumi Toilet Paper(10 *10 =100pcs)|L|packet
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cello Tape|0.5 inch (Sasto)|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cello Tape|0.5 inch (Ramro)|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Glitter Tape|10 pcs pack|pack
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Megha|75 gm|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Renko Tape|22 m|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Renko Tape|30 m|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Renko Tape|42 m|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cartoon Tape|200 gm|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cartoon Tape|800 gm|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cartoon Tape|900 gm|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Masking Tape|1 inch x 10 m|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Masking Tape|1 inch x 20 m|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|22|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|23|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|24|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|25|pcs
+Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|26|pcs
+Cartoon & Other Tape (ABS Supply)|Dhaja Pataka|Standard|pcs
+Cartoon & Other Tape (ABS Supply)|Pvc Tape (कालो Electric Tape)|Large (ठूलो)|pcs
+Cartoon & Other Tape (ABS Supply)|Pvc Tape (कालो Electric Tape)|Small (सानो)|pcs
+Cartoon & Other Tape (ABS Supply)|Mask|Sasto|box
+Cartoon & Other Tape (ABS Supply)|Mask|Box - Sasto (Bacha)|box
+Cartoon & Other Tape (ABS Supply)|Mask|Box - Ramro|packet
+Cartoon & Other Tape (ABS Supply)|Scrioor|1201|pcs
+Cartoon & Other Tape (ABS Supply)|Scrioor|1203|pcs
+Cartoon & Other Tape (ABS Supply)|Scrioor|1204|pcs
+Cartoon & Other Tape (ABS Supply)|Scrioor|1205|pcs
+Gloves, Pipe & Rubber Band|Hairnet|normal|pkt
+Gloves, Pipe & Rubber Band|Garden Pipe|16mm|pcs
+Gloves, Pipe & Rubber Band|Red Rubber Gloves|Half|pcs
+Gloves, Pipe & Rubber Band|Red Rubber Gloves|Full|pcs
+Gloves, Pipe & Rubber Band|Green Gloves|Full|pcs
+Gloves, Pipe & Rubber Band|Rubber Band|Variant 1|kg
+Gloves, Pipe & Rubber Band|Rubber Band|Variant 2|kg
+Gloves, Pipe & Rubber Band|Rubber Band|Variant 3|kg
+Mopset/Pocha Mop|Mop New|New 10"|pcs
+Mopset/Pocha Mop|Mop New|New 12"|pcs
+Mopset/Pocha Mop|Mop|Asma S|pcs
+Mopset/Pocha Mop|Mop|8T W (300g)|pcs
+Mopset/Pocha Mop|Mop|10T W (400g)|pcs
+Mopset/Pocha Mop|Mop|12T|pcs
+Mopset/Pocha Mop|Mop|Plastic 10T|pcs
+Mopset/Pocha Mop|Mop|Steel Golo (400gm)|pcs
+Mopset/Pocha Mop|Mop|Stock Shine S|pcs
+Mopset/Pocha Mop|Mop|Shiristhi|pcs
+Mopset/Pocha Mop|Mop|Super Shiristhi|pcs
+Mopset/Pocha Mop|Wiper|Normal|pcs
+Mopset/Pocha Mop|Dustpan|Big|pcs
+LPG Gas|LPG gas|14.5kg|Nos
+LPG Gas|LPG gas cylinder||Nos
+Jute Dori|Jute Dori|Gundri|kg
+Jute Dori|Jute Dori|Ping|kg
+Jhadu|Jhadu|S|pcs
+Jhadu|Jhadu|M|pcs
+Jhadu|Jhadu|L|pcs
+Other Items|Toilet Brush (sigle)||pcs
+Other Items|Toilet Brush (Double)||pcs
+Other Items|Shoe polish (Bee & flower)||Pkt
+Other Items|Shoe polish (Chery)||
+Other Items|Dhoja pataka||
+Other Items|Alu. Rider|6*8|Pkt
+Other Items|Alu. Rider|7*9|Pkt
+Other Items|Plastic chtai (Gundri)|6*8|Nos
+Other Items|Plastic chtai (Gundri Jhola)|6*8|Nos
+Other Items|Green Net|3*50M|Nos
+Other Items|Cloth clip||`;
+const KEY='kamal_stock_register_v3';
+let items=[], editingId=null, costOnlyId=null, selected=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>v===''||v===null||v===undefined?null:Number(v);
+const money=v=>v===null||!Number.isFinite(v)?'—':'Rs. '+v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(saved)){items=saved;return}}catch(e){}items=RAW.split('\n').filter(Boolean).map((line,i)=>{let [category,name,size,unit]=line.split('|');return {id:'seed'+i,category,name,size,unit,book:null,physical:null,remarks:'',rate:null,transport:null,other:null,created:new Date().toISOString(),seed:true}});persist()}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CKEY,JSON.stringify(cats));if(window.cloudReady)queueCloudSave();return true}catch(e){alert('This browser could not save your changes. Download a backup from Settings.');return false}}
+const CKEY='kamal_categories_v1';
+let cats=[],draft=[],removed=[],dirty=false,editRow=null;
+function syncCats(){const n=cats.length;items.forEach(x=>{if(x.category&&!cats.includes(x.category)){const m=cats.find(c=>c.toLowerCase()===x.category.toLowerCase());if(m)x.category=m;else cats.push(x.category)}});if(cats.length!==n)persist()}
+const rank=c=>{const i=cats.indexOf(c);return i<0?cats.length:i};
+const weight=v=>{const m=String(v||'').replace(/^\s*(no\.?|size)\s*/i,'').match(/^\s*(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+))?\s*(kg|g|gm)?/i);if(!m)return Infinity;return Number(m[1])/(Number(m[2])||1)/(/^gm?$/i.test(m[3]||'')?1000:1)};
+const brand=n=>n.split(' - ')[0].trim();
+const bySize=(a,b)=>{const x=weight(a.size),y=weight(b.size);return x===y?0:x<y?-1:1};
+// true when two names of one brand come in the same size, so each name is listed as its own group
+function sharesSizes(a){const seen=new Map();return items.some(x=>{if(x.category!==a.category||brand(x.name)!==brand(a.name))return false;const k=weight(x.size),n=x.name.trim();if(seen.has(k)&&seen.get(k)!==n)return true;seen.set(k,n);return false})}
+function addBagSizes(){const dim={'1/2':'5*9','1':'6*12','2':'7*14','3':'9*16','5':'12*20'};items.forEach(x=>{if(!/plastic\s*bag/i.test(x.category))return;const m=String(x.size||'').match(/^\s*(1\/2|1|2|3|5)\s*(kg)?\s*$/i);if(m)x.size=`${m[1]} kg (${dim[m[1]]})`});persist()}
+const byCat=(a,b)=>rank(a.category)-rank(b.category)||cmpSupplier(a,b)||((a.pos??Infinity)-(b.pos??Infinity))||brand(a.name).localeCompare(brand(b.name))||(sharesSizes(a)?a.name.trim().localeCompare(b.name.trim()):0)||bySize(a,b)||a.name.localeCompare(b.name)||String(a.size||'').localeCompare(String(b.size||''),undefined,{numeric:true});
+function resetDraft(){draft=cats.map(c=>({orig:c,name:c}));removed=[];dirty=false;editRow=null}
+function drawCats(){
+ $('catBody').innerHTML=draft.map((d,i)=>`<tr data-i="${i}"><td><button class="handle" onpointerdown="dragStart(event,${i})" aria-label="Drag to reorder">⠿</button><button class="light" onclick="moveCat(${i},-1)" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="light" onclick="moveCat(${i},1)" aria-label="Move down" ${i<draft.length-1?'':'disabled'}>↓</button></td><td>${editRow===d?`<input id="catInput" value="${esc(d.name)}" oninput="draft[${i}].name=this.value;markDirty()" onkeydown="if(event.key==='Enter'){editRow=null;drawCats()}">`:esc(d.name)||'<span class="muted">Unnamed</span>'}</td><td>${i+1}</td><td><button class="light" onclick="editCat(${i})">${editRow===d?'Done':'Edit'}</button> <button class="danger" onclick="removeCat(${i})">Delete</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No categories. Add one to start.</td></tr>';
+ $('catStatus').textContent=dirty?'Unsaved changes':'All changes saved';
+}
+function markDirty(){dirty=true;$('catStatus').textContent='Unsaved changes'}
+function editCat(i){editRow=editRow===draft[i]?null:draft[i];drawCats();if(editRow)$('catInput').focus()}
+function addCat(){editRow={orig:null,name:''};draft.push(editRow);dirty=true;drawCats();$('catInput').focus()}
+function moveCat(i,step){const j=i+step;if(j<0||j>=draft.length)return;draft.splice(j,0,draft.splice(i,1)[0]);dirty=true;drawCats()}
+function dragStart(e,i){e.preventDefault();let at=i;const move=ev=>{const row=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('#catBody tr[data-i]');if(!row)return;const to=+row.dataset.i;if(to!==at){moveCat(at,to-at);at=to}};const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
+function removeCat(i){const d=draft[i],used=d.orig?items.filter(x=>x.category===d.orig).length:0,holds=removed.filter(r=>r.to===d),others=draft.filter(o=>o!==d&&o.name.trim());let to=null;
+ if(used||holds.length){if(!others.length){alert('Add another category first, so these items have somewhere to go.');return}
+  const pick=prompt(`"${d.name}" has items. Type the number of the category to move them to:\n`+others.map((o,k)=>`${k+1}. ${o.name}`).join('\n'));if(pick===null)return;to=others[Number(pick)-1];if(!to){alert('Enter a number from the list.');return}}
+ else if(!confirm(`Delete "${d.name||'this category'}"?`))return;
+ holds.forEach(r=>r.to=to);if(d.orig)removed.push({orig:d.orig,to});draft.splice(i,1);dirty=true;drawCats()}
+function saveCats(){const names=draft.map(d=>d.name.trim());
+ if(names.some(n=>!n)){alert('Every category needs a name.');return}
+ if(new Set(names.map(n=>n.toLowerCase())).size!==names.length){alert('Two categories have the same name. Make each name unique.');return}
+ const map=new Map();draft.forEach(d=>{if(d.orig)map.set(d.orig,d.name.trim())});removed.forEach(r=>{if(r.to)map.set(r.orig,r.to.name.trim())});
+ const filters=['catFilter','costCatFilter'].map(id=>[id,map.get($(id).value)||'']);
+ items.forEach(x=>{if(map.has(x.category))x.category=map.get(x.category)});cats=names;
+ if(!persist())return;resetDraft();filters.forEach(([id])=>$(id).value='');render();filters.forEach(([id,v])=>$(id).value=v);renderItems();renderCosts();$('catStatus').textContent='Changes saved'}
+function discardCats(){resetDraft();drawCats()}
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(btn)btn.classList.add('active');closeMenus();window.scrollTo(0,0)}
+function totalCost(x){return [x.rate,x.transport,x.other].every(v=>v!==null&&v!==undefined&&v!=='')?Number(x.rate)+Number(x.transport)+Number(x.other):null}
+function render(){syncCats();if(!dirty)resetDraft();renderDashboard();fillFilters();renderItems();renderCosts();drawCats()}
+function renderDashboard(){
+ $('mItems').textContent=items.length;
+ const now=new Date(),n=items.filter(x=>{let d=new Date(x.created);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).length;
+ $('mNew').textContent=n;$('mCats').textContent=cats.length;
+ const val=items.reduce((s,x)=>s+(x.physical!==null&&totalCost(x)!==null?Number(x.physical)*totalCost(x):0),0);
+ $('mValue').textContent=money(val);
+ const counted=items.filter(x=>x.physical!==null).length;$('mCounted').textContent=counted+' / '+items.length;$('countProgress').style.width=(items.length?counted/items.length*100:0)+'%';
+ $('mMissing').textContent=items.filter(x=>totalCost(x)===null).length;
+ $('mNoStock').textContent=items.filter(x=>x.physical===null||x.physical===0).length;
+ const names={};items.forEach(x=>{let k=x.name.trim().toLowerCase();names[k]=(names[k]||0)+1});$('mDupes').textContent=Object.values(names).filter(v=>v>1).reduce((a,v)=>a+v,0);
+ $('categoryBreakdown').innerHTML=cats.map(c=>`<div class="quickrow"><span>${esc(c)}</span><b>${items.filter(x=>x.category===c).length}</b></div>`).join('')||'<span class="muted">No categories yet</span>';
+$('recentItems').innerHTML=[...items].sort((a,b)=>new Date(b.created)-new Date(a.created)).slice(0,6).map(x=>`<div class="quickrow"><span>${esc(x.name)} <span class="muted">${esc(x.size)}</span></span><span class="muted">${new Date(x.created).toLocaleDateString()}</span></div>`).join('')||'<span class="muted">No items yet</span>';
+}
+function fillFilters(){
+ const units=[...new Set(items.map(x=>x.unit).filter(Boolean))].sort();
+ const fill=(id,arr,all)=>{let el=$(id),v=el.value;el.innerHTML=`<option value="">${all}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');el.value=v};
+ fill('catFilter',cats,'All categories');fill('costCatFilter',cats,'All categories');fill('unitFilter',units,'All units');if($('yUnit'))fill('yUnit',units,'All units');$('fCategory').innerHTML='<option value="">Choose a category</option>'+cats.map(x=>`<option>${esc(x)}</option>`).join('');
+}
+const itemKey=id=>encodeURIComponent(String(id)).replace(/'/g,'%27');
+function rowMenu(x,mode){const id=itemKey(x.id),kind=mode==='cost'?'cost':'item',menuId=`menu-${kind}-${id}`;return `<td class="menu-cell no-print"><button type="button" class="dots" onclick="toggleMenu(event,'${menuId}')" aria-label="Actions" aria-expanded="false">⋮</button><div class="menu" id="${menuId}"><button type="button" onclick="runRowAction(event,'${kind}',decodeURIComponent('${id}'))">Edit ${kind==='cost'?'cost':'item'}</button><button type="button" onclick="runRowAction(event,'duplicate',decodeURIComponent('${id}'))">Duplicate item</button><button type="button" onclick="runRowAction(event,'delete',decodeURIComponent('${id}'))">Delete</button></div></td>`}
+function renderItems(){
+ let arr=items.filter(x=>{let q=$('itemSearch').value.toLowerCase();return more('i',x)&&(!q||[x.name,x.category,x.size,x.unit,x.supplier].join(' ').toLowerCase().includes(q))&&(!$('catFilter').value||x.category===$('catFilter').value)&&(!$('unitFilter').value||x.unit===$('unitFilter').value)&&(!$('stockFilter').value||($('stockFilter').value==='entered'?x.physical!==null:$('stockFilter').value==='missing'?x.physical===null:$('stockFilter').value==='difference'&&x.book!==null&&x.physical!==null&&Number(x.book)!==Number(x.physical)))});
+ const sort=$('sortItems').value;arr.sort((a,b)=>sort==='category'?byCat(a,b):sort==='nameDesc'?b.name.localeCompare(a.name):sort==='oldest'?new Date(a.created)-new Date(b.created):sort==='stockLow'?(Number(a.physical)||0)-(Number(b.physical)||0):sort==='newest'?new Date(b.created)-new Date(a.created):sort==='stock'?(Number(b.physical)||0)-(Number(a.physical)||0):a.name.localeCompare(b.name));
+ if(sort==='category')arr=placeInserted(arr);
+ $('itemCountLabel').textContent=`Showing ${arr.length} of ${items.length} items`;
+ $('itemBody').innerHTML=arr.map(x=>`<tr><td class="no-print"><input type="checkbox" ${selected.has(x.id)?'checked':''} onchange="selectOne('${x.id}',this.checked)"></td><td>${esc(x.category)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.size)}</td><td>${esc(x.unit)}</td><td class="num">${x.book??'—'}</td><td class="num">${x.physical??'—'}</td><td class="num">${x.book!==null&&x.physical!==null?(Number(x.physical)-Number(x.book)).toLocaleString():'—'}</td><td>${esc(x.remarks)||'—'}</td>${rowMenu(x,'item')}</tr>`).join('')||'<tr><td colspan="10" class="empty">No matching items found.</td></tr>';
+
+ decorate('itemBody',arr,sort==='category'?9:0,sort==='category');
+}
+function renderCosts(){
+ let arr=items.filter(x=>{let q=$('costSearch').value.toLowerCase();let c=totalCost(x);return more('c',x)&&(!q||[x.name,x.size,x.category,x.supplier].join(' ').toLowerCase().includes(q))&&(!$('costCatFilter').value||x.category===$('costCatFilter').value)&&(!$('costStatus').value||($('costStatus').value==='complete'?c!==null:c===null))});
+ let sort=$('costSort').value;arr.sort((a,b)=>sort==='category'?byCat(a,b):sort==='rateHigh'?(totalCost(b)||0)-(totalCost(a)||0):sort==='rateLow'?(totalCost(a)||0)-(totalCost(b)||0):a.name.localeCompare(b.name));
+ if(sort==='category')arr=placeInserted(arr);
+ $('costBody').innerHTML=arr.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.category)}</td><td>${esc(x.size)||'—'}</td><td class="num">${money(x.rate)}</td><td class="num">${money(x.transport)}</td><td class="num">${money(x.other)}</td><td class="num"><b>${money(totalCost(x))}</b></td><td>${esc(x.unit)||'—'}</td>${rowMenu(x,'cost')}</tr>`).join('')||'<tr><td colspan="9" class="empty">No matching cost records found.</td></tr>';
+ decorate('costBody',arr,sort==='category'?9:0,false);
+}
+function drawInventoryRates(){
+ const q=$('inventoryRateSearch').value.trim().toLowerCase();
+ const arr=[...items].filter(x=>[x.name,x.size,x.category,x.supplier,x.unit].join(' ').toLowerCase().includes(q)).sort((a,b)=>byCat(a,b)||a.name.localeCompare(b.name)||String(a.size||'').localeCompare(String(b.size||''),undefined,{numeric:true}));
+ $('inventoryRateBody').innerHTML=arr.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.size?`<br><span class="muted">${esc(x.size)}</span>`:''}</td><td>${esc(x.category)}</td><td>${esc(x.supplier)||'—'}</td><td>${esc(x.unit)||'—'}</td><td class="num">${money(num(x.rate))}</td><td class="num">${money(num(x.transport))}</td><td class="num">${money(num(x.other))}</td><td class="num"><b>${money(totalCost(x))}</b></td><td><button class="light" type="button" onclick="openCost(decodeURIComponent('${itemKey(x.id)}'))">Edit costs</button> <button class="light" type="button" onclick="openPrices(decodeURIComponent('${itemKey(x.id)}'))">Supplier prices</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">No inventory products found.</td></tr>';
+}
+let insertAt=null;
+const sup=x=>String(x.supplier||'').trim();
+const cmpSupplier=(a,b)=>{const x=sup(a).toLowerCase(),y=sup(b).toLowerCase();return x===y?0:!x?1:!y?-1:x.localeCompare(y)};
+function placeInserted(arr){
+ const byId=new Map(arr.map(x=>[x.id,x])),kids=new Map(),base=[],out=[];
+ arr.forEach(x=>{const t=x.near&&byId.get(x.near.id);if(t&&t.category===x.category&&!cmpSupplier(t,x)){if(!kids.has(t.id))kids.set(t.id,[]);kids.get(t.id).push(x)}else base.push(x)});
+ const emit=x=>{const k=(kids.get(x.id)||[]).sort((a,b)=>String(a.created).localeCompare(String(b.created)));k.filter(c=>c.near.side==='above').forEach(emit);out.push(x);k.filter(c=>c.near.side==='below').reverse().forEach(emit)};
+ base.forEach(emit);return out;
+}
+function insertNear(id,side){const t=items.find(x=>x.id===id);if(!t)return;closeMenus();openItem();insertAt={id,side};$('fCategory').value=t.category;$('fName').value=t.name;$('fSupplier').value=sup(t);$('fUnit').value=t.unit||'';$('itemModalTitle').textContent=`Insert item ${side} ${t.name}${t.size?' ('+t.size+')':''}`}
+// adds supplier sub-group headings and the insert actions after a table is drawn
+const COLORS=['#0071e3','#e8710a','#1a8f3c','#c5221f','#8e24aa','#00838f','#b8860b','#d81b60','#5d4037','#3949ab','#558b2f','#546e7a'];
+const colorOf=c=>COLORS[Math.max(0,cats.indexOf(c))%COLORS.length];
+function decorate(body,arr,span,insert){
+ const named=new Set(arr.filter(sup).map(x=>x.category));let last=null;
+ [...$(body).rows].forEach((tr,i)=>{const x=arr[i];if(!x)return;
+  if(insert)tr.querySelector('.menu')?.insertAdjacentHTML('afterbegin',`<button onclick="insertNear('${x.id}','above')">Insert item above</button><button onclick="insertNear('${x.id}','below')">Insert item below</button>`);
+  tr.classList.add('cat');tr.dataset.id=x.id;tr.dataset.group=x.category+'|'+sup(x).toLowerCase();tr.style.setProperty('--c',colorOf(x.category));
+  const key=x.category+'|'+sup(x).toLowerCase();
+  if(span&&named.has(x.category)&&key!==last)tr.insertAdjacentHTML('beforebegin',`<tr class="sup" style="--c:${colorOf(x.category)}"><td colspan="${span}">${esc(x.category)} · ${esc(sup(x))||'No supplier'}</td></tr>`);
+  last=key;
+ });
+}
+let hits=[];
+function findRename(){
+ const q=$('rnFind').value,to=$('rnTo').value,f=$('rnField').value;
+ if(!q){alert('Type the word or name to find.');return}
+ const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),$('rnCase').checked?'g':'gi');
+ hits=items.map(x=>({id:x.id,f,from:String(x[f]||''),to:String(x[f]||'').replace(re,()=>to).trim(),info:[x.category,x.name,x.size].filter(Boolean).join(' · ')})).filter(h=>h.from!==h.to);
+ $('rnList').innerHTML=hits.length?`<p><label><input type="checkbox" checked onchange="document.querySelectorAll('.rnPick').forEach(c=>c.checked=this.checked);countRename()"> Select all</label></p><div class="rnrows">${hits.map((h,i)=>`<label><input type="checkbox" class="rnPick" value="${i}" checked onchange="countRename()"><span><s>${esc(h.from)}</s> → <b>${esc(h.to)||'(empty)'}</b><small>${esc(h.info)}</small></span></label>`).join('')}</div><button class="primary" id="rnGo" onclick="applyRename()"></button>`:'<p class="muted">Nothing to change.</p>';
+ if(hits.length)countRename();
+}
+function countRename(){const n=document.querySelectorAll('.rnPick:checked').length;$('rnGo').textContent=`Rename ${n} selected`;$('rnGo').disabled=!n}
+function applyRename(){
+ const picks=[...document.querySelectorAll('.rnPick:checked')].map(c=>hits[c.value]);
+ if(picks.some(h=>h.f==='name'&&!h.to)){alert('An item name cannot be empty.');return}
+ const next=items.map(x=>{const h=picks.find(q=>q.id===x.id);return h?{...x,[h.f]:h.to}:x});if(addsDuplicates(next)){alert('This would create duplicate items (same name and size). Use a different name or size.');return}
+ if(!confirm(`Change ${picks.length} item(s)?`))return;
+ picks.forEach(h=>{const x=items.find(a=>a.id===h.id);if(x&&String(x[h.f]||'')===h.from)x[h.f]=h.to});
+ if(!persist())return;render();$('rnList').innerHTML=`<p class="muted">Renamed ${picks.length} item(s).</p>`;
+}
+const BAG_SIZES=['1/2 kg (5*9)','1 kg (6*12)','2 kg (7*14)','3 kg (9*16)','5 kg (12*20)'].join('\n');
+function openBulk(){closeMenus();
+ $('baCat').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('');
+ const bag=cats.find(c=>/plastic\s*bag/i.test(c));if(bag)$('baCat').value=bag;
+ $('supplierList').innerHTML=[...new Set(items.map(sup).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+ const names=[...new Set(items.map(x=>x.name))].sort();
+ $('baCopy').innerHTML='<option value="bag">Plastic bag sizes (1/2 to 5 kg)</option><option value="">Type my own</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+ $('baName').value=$('baSup').value='';$('baUnit').value='kg';$('baSizes').value=BAG_SIZES;$('bulkAdd').showModal()}
+function copySizes(){const v=$('baCopy').value;$('baSizes').value=v==='bag'?BAG_SIZES:[...new Set(items.filter(x=>x.name===v&&x.size).sort(bySize).map(x=>x.size))].join('\n')}
+function saveBulk(){
+ const category=$('baCat').value,name=$('baName').value.trim(),unit=$('baUnit').value.trim(),supplier=$('baSup').value.trim();
+ const sizes=[...new Set($('baSizes').value.split('\n').map(v=>v.trim()).filter(Boolean))];
+ if(!category||!name||!sizes.length){alert('Choose a category, type the item name and add at least one size.');return}
+ const same=(a,b)=>String(a||'').trim().toLowerCase()===b.toLowerCase();
+ const have=new Set(items.map(dupKey)),fresh=sizes.filter(z=>{const k=dupKey({name,size:z});if(have.has(k))return false;have.add(k);return true});
+ if(!fresh.length){alert('All these sizes already exist for this item.');return}
+ const skipped=sizes.length-fresh.length;
+ if(!confirm(`Add ${fresh.length} item(s) named "${name}"?`+(skipped?` ${skipped} existing size(s) will be skipped.`:'')))return;
+ fresh.forEach((size,i)=>items.push({id:'item'+Date.now()+i+Math.random().toString(36).slice(2,7),category,name,size,unit,supplier,book:null,physical:null,remarks:'',rate:null,transport:null,other:null,created:new Date().toISOString()}));
+ if(persist()){$('bulkAdd').close();render()}
+}
+function startArrange(){closeMenus();clearItemFilters();$('sortItems').value='category';renderItems();
+ $('items').classList.add('arranging');
+ document.querySelectorAll('#itemBody tr.cat').forEach(tr=>{const h=document.createElement('button');h.type='button';h.className='handle';h.textContent='⠿';h.setAttribute('aria-label','Drag, or use arrow keys, to move');h.onpointerdown=e=>dragRow(e,tr);h.onkeydown=e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const up=e.key==='ArrowUp',o=up?tr.previousElementSibling:tr.nextElementSibling;if(o?.dataset.group===tr.dataset.group){up?o.before(tr):o.after(tr);h.focus()}};tr.cells[2].prepend(h)})}
+function dragRow(e,tr){e.preventDefault();const wrap=tr.closest('.tablewrap');let y=e.clientY,x=e.clientX;tr.classList.add('dragging');
+ const place=()=>{const o=document.elementFromPoint(x,y)?.closest('#itemBody tr.cat');if(!o||o===tr||o.dataset.group!==tr.dataset.group)return;const r=o.getBoundingClientRect();y<r.top+r.height/2?o.before(tr):o.after(tr)};
+ const timer=setInterval(()=>{const r=wrap.getBoundingClientRect();const step=y<r.top+80?-14:y>Math.min(r.bottom,innerHeight)-60?14:0;if(step){wrap.scrollTop+=step;place()}},30);
+ const move=ev=>{x=ev.clientX;y=ev.clientY;place()};
+ const end=()=>{clearInterval(timer);tr.classList.remove('dragging');removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
+ addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
+function saveArrange(){const at=new Map([...document.querySelectorAll('#itemBody tr.cat')].map((tr,i)=>[tr.dataset.id,i]));items.forEach(x=>{if(at.has(x.id)){x.pos=at.get(x.id);delete x.near}});if(!persist())return;endArrange()}
+function endArrange(){$('items').classList.remove('arranging');render()}
+function undoCsv(){try{const old=JSON.parse(localStorage.getItem('kamal_before_csv'));if(!Array.isArray(old)){alert('No earlier list is saved in this browser.');return}if(!confirm(`Replace the current list with the earlier one (${old.length} items)?`))return;items=old;if(persist()){render();alert('Earlier list restored.')}}catch(e){alert('The earlier list could not be read.')}}
+const norm=v=>String(v||'').toLowerCase().replace(/\s+/g,'');
+function dupKey(x){return norm(x.name)+'|'+norm(x.size)}
+function dupGroups(list=items){const g=new Map();list.forEach(x=>{const k=dupKey(x);if(!g.has(k))g.set(k,[]);g.get(k).push(x)});return [...g.values()].filter(v=>v.length>1)}
+const extras=list=>dupGroups(list).reduce((n,g)=>n+g.length-1,0);
+const addsDuplicates=next=>extras(next)>extras(items);
+const DATA=['sales','book','physical','rate','transport','other','remarks','supplier'];
+const has=(x,k)=>x[k]!==null&&x[k]!==undefined&&x[k]!=='';
+// copies that match another record and hold no information of their own
+function safeCopies(){const out=[];dupGroups().forEach(g=>{const keep=[];[...g].sort((a,b)=>DATA.filter(k=>has(b,k)).length-DATA.filter(k=>has(a,k)).length).forEach(x=>{if(keep.some(y=>norm(x.category)===norm(y.category)&&norm(x.unit)===norm(y.unit)&&DATA.every(k=>!has(x,k)||x[k]===y[k])))out.push(x);else keep.push(x)})});return out}
+function showDups(){closeMenus();const g=dupGroups(),n=safeCopies().length;
+ $('dupList').innerHTML=(n?`<button class="primary" type="button" onclick="removeCopies()">Remove ${n} exact copies</button>`:'')+(g.length?g.slice(0,50).map(v=>`<div class="dupgroup">${v.map(x=>`<div><span><b>${esc(x.name)}</b> · ${esc(x.size||'no size')}<small>${esc(x.category)} · ${esc(x.unit||'no unit')}</small></span><button class="light" type="button" onclick="$('dupDlg').close();openItem('${x.id}')">Rename / size</button></div>`).join('')}</div>`).join('')+(g.length>50?`<p>${g.length-50} more groups not shown.</p>`:''):'<p>No duplicate items.</p>');
+ if(!$('dupDlg').open)$('dupDlg').showModal()}
+function removeCopies(){const ids=new Set(safeCopies().map(x=>x.id));if(!confirm(`Remove ${ids.size} extra copies? One of each item is kept.`))return;items.forEach(x=>{if(x.near&&ids.has(x.near.id))delete x.near});items=items.filter(x=>!ids.has(x.id));selected.clear();if(persist()){render();showDups()}}
+function updateDupBtn(){const b=$('dupBtn');if(!b)return;const n=extras(items);b.textContent=`⚠ ${n} duplicate${n===1?'':'s'}`;b.hidden=!n}
+function updateSel(){const ids=new Set(items.map(x=>x.id));[...selected].forEach(id=>{if(!ids.has(id))selected.delete(id)});if($('selEdit'))$('selEdit').textContent=`Edit ${selected.size} selected`}
+function setSelecting(on){$('items').classList.toggle('selecting',on);selected.clear();if($('selectAll'))$('selectAll').checked=false;renderItems();updateSel()}
+function openBulkEdit(){if(!selected.size){alert('Tick the items to edit first.');return}
+ $('beCat').innerHTML='<option value="">Keep as is</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');['beName','beSize','beUnit','beSup','beBook','bePhysical','beRate','beTransport','beOther','beRemarks'].forEach(id=>$(id).value='');$('beTitle').textContent=`Edit ${selected.size} item(s)`;$('bulkEdit').showModal()}
+function saveBulkEdit(){const ch={};[['beCat','category'],['beName','name'],['beSize','size'],['beUnit','unit'],['beSup','supplier']].forEach(([id,k])=>{const v=$(id).value.trim();if(v)ch[k]=v});
+ if(['beRate','beTransport','beOther','beBook','bePhysical'].some(id=>$(id).value!==''&&Number($(id).value)<0)){alert('Rates, costs and stock quantities cannot be below zero.');return}
+ [['beBook','book'],['bePhysical','physical'],['beRate','rate'],['beTransport','transport'],['beOther','other']].forEach(([id,k])=>{const v=$(id).value.trim();if(v!==''&&Number(v)>=0)ch[k]=Number(v)});
+ if($('beRemarks').value.trim()!=='' )ch.remarks=$('beRemarks').value.trim();
+ if(!Object.keys(ch).length){alert('Fill in at least one field to change.');return}
+ const next=items.map(x=>selected.has(x.id)?{...x,...ch}:x);
+ if(addsDuplicates(next)){alert('Duplicate item. These changes would give two items the same name and size. Use a different name or size.');return}
+ if(!confirm(`Change ${selected.size} item(s)?`))return;items=next;if(persist()){$('bulkEdit').close();render();setSelecting(false)}}
+function openPreview(){closeMenus();const page=document.querySelector('.page.active').id;$('pvLayout').hidden=page!=='items'&&page!=='costs';$('pvLayout').value=$('perSheet').value;document.body.classList.add('previewing');drawPreview();scrollTo(0,0)}
+function fitPreview(){const box=$('sheets'),paper=box?.querySelector('.sheet,.page-sheet');if(!paper||!document.body.classList.contains('previewing'))return;box.style.zoom=1;box.style.zoom=Math.min(1,document.documentElement.clientWidth/(paper.offsetWidth+24))}
+function drawPreview(){buildSheets();const page=document.querySelector('.page.active').id,n=document.querySelectorAll('#sheets .sheet,#sheets .page-sheet').length;$('pvInfo').textContent=page==='items'||page==='costs'?`${n} sheet${n===1?'':'s'} of A4`:`${{home:'Dashboard',sales:'Sales Rates',settings:'Settings'}[page]||'Page'} · A4 preview`;fitPreview()}
+function closePreview(){document.body.classList.remove('previewing','listprint');$('sheets')?.remove();$('pageSize')?.remove();$('pvLayout').hidden=false}
+addEventListener('resize',fitPreview);addEventListener('afterprint',fitPreview);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('previewing'))closePreview()});
+let rateId=null;
+const rs=n=>'Rs. '+Number(n.toFixed(2)).toLocaleString('en-IN');
+function renderSales(){
+ const sel=$('salesCat').value;$('salesCat').innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');$('salesCat').value=cats.includes(sel)?sel:'';
+ const q=$('salesSearch').value.trim().toLowerCase(),c=$('salesCat').value,show=$('salesShow').value,hideProfit=show==='hideProfit',rateFilter=hideProfit?'':show;
+ const arr=placeInserted(items.filter(x=>(!c||x.category===c)&&(!rateFilter||(rateFilter==='set')===!!x.sales?.length)&&(!q||[x.name,x.size,x.category,x.supplier].join(' ').toLowerCase().includes(q))).sort(byCat));
+ const rateCount=Math.max(1,...items.map(x=>x.sales?.length||0));
+ $('salesHead').innerHTML=`<tr><th>No.</th><th>Category</th><th>Item</th><th>Size</th><th>Unit</th>${Array.from({length:rateCount},(_,i)=>`<th>Sale rate ${i+1}</th>`).join('')}<th class="no-print">Action</th></tr>`;
+ $('salesBody').innerHTML=arr.map((x,index)=>{const cost=totalCost(x),t=x.sales||[];
+  const rates=Array.from({length:rateCount},(_,i)=>{const r=t[i];if(!r)return '<td>—</td>';const gain=cost===null?null:r.rate-cost,profit=hideProfit||gain===null?'':`<small class="${gain<0?'loss':'gain'}">${gain<0?'Loss':'Profit'} ${rs(Math.abs(gain))}</small>`;return `<td><div class="tier"><span>From ${esc(r.qty)} ${esc(x.unit||'')}</span><b>${rs(r.rate)}</b></div>${profit}</td>`}).join('');
+  return `<tr><td>${index+1}</td><td>${esc(x.category)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.size||'—')}</td><td>${esc(x.unit||'—')}</td>${rates}<td class="menu-cell no-print"><button class="light" type="button" onclick="openRates('${x.id}')">${t.length?'Edit':'Set'}</button></td></tr>`}).join('')||`<tr><td colspan="${rateCount+6}" class="empty">No items found.</td></tr>`;
+ decorate('salesBody',arr,0,false);
+}
+function addTier(r={qty:'',rate:''},target='tierRows'){const qty=r.qty??'',rate=r.rate??'',d=document.createElement('div');d.className='tierrow';d.innerHTML=`<label>From quantity<input type="number" min="0" step="any" inputmode="decimal" value="${qty}"></label><label>Rate per unit (Rs.)<input type="number" min="0" step="any" inputmode="decimal" value="${rate}"></label><button class="danger" type="button" aria-label="Remove level">✕</button>`;d.querySelector('button').onclick=()=>d.remove();$(target).append(d)}
+function openRates(id){const x=items.find(a=>a.id===id);if(!x)return;rateId=id;$('rdInfo').textContent=[x.name,x.size,x.unit&&'per '+x.unit].filter(Boolean).join(' · ');$('tierRows').innerHTML='';(x.sales?.length?x.sales:[{qty:1,rate:''},{qty:'',rate:''}]).forEach(r=>addTier(r));
+ const history=(x.salesHistory||[]).slice().reverse();$('rdHistoryDetails').hidden=!history.length;$('rdHistoryDetails').open=history.length>0;$('rdHistory').innerHTML=history.map(h=>`<div><b>${esc(new Date(h.changedAt).toLocaleString())}</b><ul>${(h.tiers||[]).map(r=>`<li>${esc(r.qty)}+ ${esc(x.unit||'')} · ${rs(Number(r.rate))}</li>`).join('')}</ul></div>`).join('');
+ const n=items.filter(a=>a.id!==id&&a.category===x.category&&a.name===x.name&&a.unit===x.unit).length;$('rdAll').checked=false;$('rdAll').closest('p').hidden=!n;$('rdAllText').textContent=`Use the same rates for ${n} other size(s) of this item (replaces their rates)`;$('rateDlg').showModal()}
+function saveRates(){
+ const rows=[...$('tierRows').children].map(d=>[...d.querySelectorAll('input')].map(i=>i.value.trim())).filter(([q,r])=>q!==''||r!=='');
+ if(rows.some(([q,r])=>q===''||r===''||Number(q)<0||Number(r)<0)){alert('Each level needs a quantity and a rate, not below zero.');return}
+ const tiers=rows.map(([q,r])=>({qty:Number(q),rate:Number(r)})).sort((a,b)=>a.qty-b.qty);
+ if(new Set(tiers.map(t=>t.qty)).size!==tiers.length){alert('Two levels have the same quantity.');return}
+ const x=items.find(a=>a.id===rateId),all=$('rdAll').checked;
+ items.forEach(a=>{if(a.id===x.id||(all&&a.category===x.category&&a.name===x.name&&a.unit===x.unit)){
+  const next=tiers.map(t=>({...t})),previous=a.sales||[];
+  if(previous.length&&JSON.stringify(previous)!==JSON.stringify(next))(a.salesHistory=a.salesHistory||[]).push({changedAt:new Date().toISOString(),tiers:previous.map(t=>({...t}))});
+  a.sales=next;
+ }});
+ if(persist()){$('rateDlg').close();renderSales()}
+}
+// price list from price_rate.pdf: no|particular|unit|purchase|transport|supplier|wholesale
+const B='Bindevasini plastic',D='Daily Polymer',W='Swarnim Polymer',S='Shree plastic',Y='Yogesh Pokhrel',L='LP bag Bhaktapur',H='Bhardwaj Paper',P='Prafect Enterprises',J='J & J Manufacturing',N='NC agro tech',G='Global Traders',E='Everest abrasive',T='Lotus',C='Stc Nepal',I='Inter tech';
+const PL=[[1,'HM Bag 5*9','Kg',177,6.78,B,255],[2,'HM Bag 1-5','Kg',172,6.78,B,265],[3,'LD Bag 5*9','Kg',250,6,D,350],[4,'LD Bag 1-20','Kg',240,6,D,360],[5,'Normal Bag 5*9','Kg',205,6,D,245],[6,'Normal Bag 1-5','Kg',195,6,D,235],[7,'LD Packing 3*4','Kg',260,6,W,355],[8,'LD Packing 4*5','Kg',250,6,W],[9,'LD Packing 5*7','Kg',240,6,W],[10,'LD Packing 6*8-24*36','Kg',235,6,W],[11,'LD Roll Sheet 500 Clear','Kg',215,6,S],[12,'LD Roll Sheet 500 Black','Kg',220,6,S],[13,'TPT Ghoom Fresh 36*52','Kg',215,6,S],[14,'Filler Ghoom sada 36*52','Kg',200,6,S],[15,'Pau Bag 5*9','Kg',220,6,S],[16,'ST Bag 6*12-12*20','Kg',180,6,S],[17,'TPT Jambo Bag','Kg',220,6,S],[18,'HM Piya Jambo Bag (S M)','Kg',220,6,'Piya plastic'],[19,'Jambo Bag (L-2XL)','Kg',225,6,'Piya plastic'],
+...[30,36,40,50,60,70].map((r,i)=>[20+i,'Panda Jhola '+(i+1),'Pis',r,1.2,Y]),[26,'Panda Jhola 7','Pis',105,2,'Manoj Sapkota'],[27,'Full fitta 4','Pis',115,2,Y],[28,'Full fitta 5','Pis',125,2,Y],[29,'Panda Jhola 8 Full fitta','Pis',190,2,'Manoj Sapkota'],...[65,75,85,105,125,145].map((r,i)=>[30+i,'Full fitta jebra ('+r+')','Pis',r,2,L]),
+[37,'Full Fitta Jhola 1','Pis',65,2,'LP bags'],[38,'Full Fitta Jhola 2','Pis',75,2,'LP bags'],[39,'Full Fitta Jhola 3','Pis',85,2,'LP bags'],[40,'Full Fitta Jhola 6','Pis',145,2,'LP bags'],[41,'Full Fitta Jhola 4','Pis',95,2,Y],[42,'Full Fitta Jhola 5','Pis',115,2,Y],[43,'Full Fitta Jhola 7','Pis',125,2,Y],[44,'Tiffin Bag','Pis',40,1,Y],
+[45,'Paper cup 130ml (45pcs)','Roll',38,1,H],[46,'Paper cup 150ml','Roll',42,0,H],[47,'Paper cup 210ml Heavy','Roll',73,0,H],[48,'Paper cup 210ml Light','Roll',48,0,J],[49,'Paper cup 250ml','Roll',82,0,H],[50,'Plastic Cup 140ml','Roll',41,0,P],[51,'Plastic Cup 200ml','Roll',70,0,P],[52,'Plastic Cup 250ml','Roll',65,0,P],[53,'Plastic spoon (90 pcs)','Pkt',48,2,B],[54,'Plastic spoon (80 pcs)','Pkt',45,2,B],[55,'Plastic fork (95 pcs)','Pkt',48,0,B],[56,'Plastic Plate 9" (20 pcs)','Pkt',80,0,P],[57,'Khande Thali (20 pcs)','Pkt',105,0,P],[58,'Sada Thali (20 pcs)','Pkt',105,0,P],[59,'Kachaura (95 pcs)','Pkt',65,1.5,P],[60,'Alu. Foil 700g','Roll',335,0,J],[61,'Alu. Foil 1000g','Roll',650,0,J],[62,'Alu. Container 450ml','Pkt',306,10,J],[63,'Alu. Container 650ml','Pkt',460,15,J],[64,'Paper Plate 6"','Pkt',7,0,H],[65,'Paper Plate 8"','Pkt',11.5,0,H],[67,'Paper Plate 10"','Pkt',15.5,1,H],[68,'Paper Plate 12"','Pkt',21,1,H],[69,'Paper Plate 10" Premium','Pkt',35,1.3,H],[70,'Duna tapari 7"','Pkt',22,2,'Pokhara Paper'],[71,'Duna tapari 8"','Pkt',25,2,'Pokhara Paper'],[72,'Alu. Bag Rider 6*8','Pkt',86.9,3,'Shivans Trade Import'],[73,'Alu. Bag Rider 7*9','Pkt',122.45,3,'Shivans Trade Import'],[74,'Tissue Sumi (Roll 40g)','Pkt',395,0,'Sumi Paper'],[75,'Tissue Sumi Popup 144','Pkt',2000,0,'Sumi Paper'],[76,'Tissue Paper (Napkin)','Pkt',525,0,'Sumi Paper'],[77,'Tooth pick (Dibba)','Pkt',27,.5,N],[78,'Tooth pick (Packet)','Pkt',73,1,N],[79,'Sausage stick','Kg',250,5,N],[80,'Straw long (100 pcs)','Pkt',67,0,Y],
+[81,'Nylon Rope 2-24mm','Kg',250,9,G],[82,'Twin Rope (Muda dori)','Kg',275,9,G],[83,'Pata Dori Nylon','Kg',550,9,'Nepalgunj'],[84,'Pata Dori Parachute','Kg',655,15,'Daan general orders'],[85,'Nake Dori 8-10mm','Kg',95,0,E],[86,'Damlo Dori 12-20mm','Kg',90,7,E],[87,'Sutari Mayur','Kg',240,7,E],[88,'Sutari Gajab','Kg',90,7,E],[89,'Sutari Everest Egg','Kg',90,7,E],[90,'Guchha Sutali','Kg',130,10,E],[91,'Egg Sutali (Shree)','Kg',90,6,S],[92,'Shopping Bag Fabric 1 D-cut','Kg',200,11,I],[93,'Shopping Bag Fabric 2 D-cut','Kg',180,11,'Jay Pashupatinath'],[94,'HM Shopping Bag','Kg',195,6,D],[95,'LD Shopping Bag','Kg',220,6,D],[96,'BOPP Packing with seal','Kg',335,10,'Deepak plastic'],
+[97,'Nariwal jhadu 250g','Pcs',40,2,'Kushal Jhadu'],[98,'Nariwal jhadu 250g Wire','Pcs',35,2,'Bhawani Jhadu'],[99,'Nariwal jhadu 350g','Pcs',50,2,'Kushal Jhadu'],[100,'Amriso Kucho','Pcs',50,0,'local'],[101,'Nariwal jhadu 400g','Pcs',60,2,'Kushal Jhadu'],[102,'Check Tripal 90gsm','Sqmtr',2.2,.1,I],[103,'Sha. Nepali Tripal 140gsm','Sqmtr',3,.1,I],[104,'Sha. Nepali Tripal 140gsm','Sqmtr',3.3,.01,S],[105,'Roopam Tripal 170gsm','Sqmtr',6.6,.15,G],[106,'Sha. Tunnel 120gsm','Sqmtr',6.8,.15,G],[107,'Shalimar orig. 170gsm','Sqmtr',7.4,.15,G],[108,'Shalimar orig. 225gsm','Sqmtr',9.3,.2,G],[109,'Sarathi Tunnel 120gsm','Sqmtr',5,.15,G],[110,'Green Net 3*50m','Bundle',5500,100,S],[111,'Super pulin 120gsm','Sqmtr',5.8,.15,S],[112,'Silpulin 120gsm','Sqmtr',8.4,.15,G],[113,'Dhoja pataka','Pkt',320,0,'ABS'],
+[119,'Rubber gloves green','Pairs',48,1,T],[120,'Rubber gloves half orange','Pairs',40,1,T],[121,'Rubber gloves full orange','Pairs',42,1,T],[122,'Plastic shoe cover','Pairs',75,1,G],[123,'Raincoat Half (Shalimar)','Pcs',158,1.5,G],[124,'Raincoat Full set (Shalimar)','Pcs',275,1.5,G],[125,'Raincoat Half (Superpulin)','Pcs',120,1.5,'Prayas Chhata udhyog'],[126,'Raincoat Half (Junior)','Pcs',135,1.5,G],[127,'Raincoat Half (Sarathi)','Pcs',125,1.5,G],[128,'Bike Rope Flat 10/pkt','Pkt',40,0,C],[129,'Bike Rope Round 24/pkt','Pkt',25,0,C],[130,'Rubber Band zero','Kg',625,0,C],[131,'Rubber Band 1"','Kg',500,8,C],[132,'Boot Polish Cherry','Dozen',325,10,'Prayas Chhata udhyog'],[133,'Boot Polish Bee & flower','Dozen',425,10,'Prayas Chhata udhyog'],
+[134,'Cotton mop 10 steel','Pcs',220,5,'Amrit bhurtel'],[135,'Cotton mop 10 steel (2)','Pcs',260,5,''],[136,'Umbrella Net','Pcs',350,0,''],[137,'Umbrella','Pcs',320,0,''],[138,'Bike Cover','Pcs',375,5,''],[139,'Tiffin Bag (2)','Pcs',45,1,''],[140,'Padlock 40mm','Pcs',105,0,'Rajesh'],...[[141,50,155],[142,60,245],[143,65,270],[144,20,37.5],[145,32,60]].map(a=>[a[0],'Padlock '+a[1]+'mm','Pcs',a[2],0,'']),[146,'Garbage Bag Roll (chinese)','Roll',85,2,''],[147,'Garbage Bag Roll (chinese) 2','Roll',175,5,''],[148,'Wrapper plastic 300g','Roll',155,5,'Garga Trading'],[149,'Wrapper plastic 1600g','Roll',460,10,'Garga Trading']];
+// which register items each line belongs to: [line, name pattern, size pattern]
+const MAP=[[1,'^HM Bag','^1/2'],[2,'^HM Bag','^[1235] kg'],[3,'^Fresh Bag','^1/2'],[4,'^Fresh Bag','^(?!1/2)'],[5,'^Normal Bag','^1/2'],[6,'^Normal Bag','^[1235] kg'],[7,'^Ld Packing','^3x4'],[8,'^Ld Packing','^4x5'],[9,'^Ld Packing','^5x7'],[10,'^Ld Packing','^(6x8|7x10|9x12|10x14|12\\*18|18\\*30)'],[16,'^ST Bag','^[1235] kg'],
+...[1,2,3,4,5,6].map(n=>[19+n,'Panda Bag','^Size '+n+'$']),[44,'Panda Bag','Tiffin'],...[[37,1],[38,2],[39,3],[41,4],[42,5],[40,6],[43,7]].map(([l,n])=>[l,'^राम्रो फिता','^Size '+n+'$']),
+[45,'^Paper Cup','^130'],[47,'^Paper Cup','^210'],[48,'^Paper Cup','^210'],[49,'^Paper Cup','^250'],[51,'^Plastic Glass','^200'],[52,'^Plastic Glass','^250 ml$'],[54,'Plastic Spoon',''],[53,'Plastic Spoon',''],[55,'Plastic Forks',''],[59,'Kachaura',''],[60,'Alu. Foil','^700'],[61,'Alu. Foil','^1 kg'],[64,'^Paper Plate','No. 6$'],[65,'^Paper Plate','No. 8$'],[67,'^Paper Plate','No. 10$'],[68,'^Paper Plate','No. 12$'],[70,'^Duna','7$'],[71,'^Duna','8$'],[72,'Alu. Rider','^6\\*8'],[73,'Alu. Rider','^7\\*9'],[75,'Sumi Popup','^144'],[77,'Tooth Pick','Box'],[78,'Tooth Pick','Packet'],
+[81,'^Nilon Dori',''],[85,'Nake Dori',''],[86,'Damlo Dori',''],[87,'Mayur',''],[88,'Gajab Sutali',''],[89,'Anda Sutali',''],[91,'Anda Sutali',''],[92,'^Fiber Bag - राम्रो',''],[93,'^Fiber Bag - सस्तो',''],[103,'Nepali Tripal$',''],[104,'Nepali Tripal$',''],[105,'Rupam',''],[106,'Shalimar Indian Tunnel \\(',''],[109,'Sarathi Indian Tunnel',''],[112,'Silpaulin Indian Tunnel',''],[110,'^Green Net',''],[113,'(Dhoja|Dhaja) [Pp]ataka',''],[119,'^Green Gloves',''],[120,'Red Rubber Gloves','Half'],[121,'Red Rubber Gloves','Full'],[123,'^Shalimar RainCoat','Single'],[124,'^Shalimar RainCoat','Full'],[126,'^Shalimar RainCoat','Junior'],[127,'^Sarathi$','Single'],[128,'Rope च्याप्लो',''],[129,'Rope गोलो',''],[130,'^Rubber Band','^0$'],[131,'^Rubber Band','^1$'],[132,'Chery',''],[133,'Bee & flower','']];
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const unitKey=u=>{const k=norm(u).replace(/\./g,'');return {pis:'pcs',nos:'pcs',pairs:'pcs',piece:'pcs',packet:'pkt',sqmtr:'sqm'}[k]||k};
+const primaryOf=x=>x.prices?.find(p=>p.id===x.primary);
+function usePrice(x,p){x.primary=p.id;x.rate=p.rate;x.transport=p.transport;x.other=p.other}
+const landed=p=>(p.rate||0)+(p.transport||0)+(p.other||0);
+// keeps a history entry whenever a rate is changed anywhere else in the app
+function syncPrices(){let changed=false;items.forEach(x=>{if(x.rate===null||x.rate===undefined||x.rate==='')return;const p=primaryOf(x);if(p&&p.rate===x.rate&&(p.transport||0)===(x.transport||0)&&(p.other||0)===(x.other||0))return;const n={id:uid(),date:today(),supplier:x.supplier||'',unit:p?.unit||x.unit,rate:x.rate,transport:x.transport||0,other:x.other||0,source:'Entered in app'};(x.prices=x.prices||[]).push(n);x.primary=n.id;changed=true});if(changed)persist()}
+const lineRecord=l=>({id:uid(),date:today(),supplier:l[5],unit:l[2],rate:l[3],transport:l[4],other:0,source:'Price list #'+l[0]});
+function importPriceList(){syncPrices();
+ MAP.forEach(([no,n,z])=>{const l=PL.find(a=>a[0]===no),rn=new RegExp(n),rz=new RegExp(z,'i');items.forEach(x=>{if(!rn.test(x.name)||!rz.test(x.size||''))return;x.prices=x.prices||[];if(x.prices.some(p=>p.source==='Price list #'+no))return;const p=lineRecord(l);x.prices.push(p);usePrice(x,p);if(l[6]&&!x.sales?.length)x.sales=[{qty:1,rate:l[6]}]})});persist()}
+const stockQty=x=>x.physical??x.book;
+function stockAmount(x){const p=primaryOf(x),q=stockQty(x);if(!p||q===null||q===undefined||q===''||unitKey(p.unit)!==unitKey(x.unit))return null;return q*landed(p)}
+let priceId=null;
+function openPrices(id){closeMenus();priceId=id;drawPrices();const x=items.find(a=>a.id===id);['npRate','npTr','npOther'].forEach(i=>$(i).value='');$('npDate').value=today();$('npSup').value=x.supplier||primaryOf(x)?.supplier||'';$('npUnit').value=x.unit||'';$('npLine').value='';if(!$('priceDlg').open)$('priceDlg').showModal()}
+let priceEditId=null;
+function fillPriceEdit(p){if(!p)return;priceEditId=p.id;$('epDate').value=p.date||'';$('epSup').value=p.supplier||'';$('epUnit').value=p.unit||'';$('epRate').value=p.rate??'';$('epTr').value=p.transport||0;$('epOther').value=p.other||0}
+function drawPrices(){const x=items.find(a=>a.id===priceId);$('pdInfo').textContent=[x.name,x.size,x.unit].filter(Boolean).join(' · ');
+ const prices=(x.prices||[]).slice().sort((a,b)=>String(a.unit).localeCompare(String(b.unit))||landed(a)-landed(b));
+ $('pdList').innerHTML=prices.map(p=>`<label class="prow"><input type="radio" name="prim" ${p.id===x.primary?'checked':''} onchange="pickPrice('${p.id}')"><span><b>${rs(landed(p))}</b> per ${esc(p.unit||'unit')}<small>${esc(p.date)} · ${esc(p.supplier||'No supplier')} · rate ${p.rate} + transport ${p.transport||0} + other ${p.other||0} · ${esc(p.source)}${p.particular?' · '+esc(p.particular):''}${unitKey(p.unit)!==unitKey(x.unit)?' · unit differs from item, not counted in stock value':''}</small></span></label>`).join('')||'<p class="muted">No prices yet.</p>';
+ const selected=prices.find(p=>p.id===x.primary)||prices[0];fillPriceEdit(selected)}
+function pickPrice(id){const x=items.find(a=>a.id===priceId),p=x.prices.find(p=>p.id===id);if(!p)return;usePrice(x,p);persist();render();drawPrices();fillPriceEdit(p)}
+function fillLine(){const l=PL.find(a=>a[0]===+$('npLine').value);if(!l)return;$('npUnit').value=l[2];$('npRate').value=l[3];$('npTr').value=l[4];$('npSup').value=l[5]}
+function addPrice(){const r=$('npRate').value;if(r===''||Number(r)<0){alert('Enter the purchase rate.');return}
+ const x=items.find(a=>a.id===priceId),p={id:uid(),date:$('npDate').value||today(),supplier:$('npSup').value.trim(),unit:$('npUnit').value.trim(),rate:Number(r),transport:Number($('npTr').value)||0,other:Number($('npOther').value)||0,source:'Added by you'};
+ (x.prices=x.prices||[]).push(p);if($('npUse').checked||!primaryOf(x))usePrice(x,p);persist();render();openPrices(priceId)}
+function savePriceEdit(){
+ const x=items.find(a=>a.id===priceId),p=x?.prices?.find(a=>a.id===priceEditId);if(!p){alert('Select a price entry first.');return}
+ if($('epRate').value===''||Number($('epRate').value)<0||Number($('epTr').value||0)<0||Number($('epOther').value||0)<0){alert('Enter a valid purchase rate and non-negative costs.');return}
+ p.date=$('epDate').value||today();p.supplier=$('epSup').value.trim();p.unit=$('epUnit').value.trim();p.rate=Number($('epRate').value);p.transport=Number($('epTr').value)||0;p.other=Number($('epOther').value)||0;p.source=p.source||'Edited by you';
+ if(p.id===x.primary)usePrice(x,p);persist();render();drawPrices();
+}
+function deletePrice(){
+ const x=items.find(a=>a.id===priceId);if(!x?.prices?.length||!priceEditId)return;
+ if(!confirm('Delete this supplier price entry?'))return;
+ const wasPrimary=x.primary===priceEditId;x.prices=x.prices.filter(p=>p.id!==priceEditId);
+ if(wasPrimary){x.primary=null;const first=x.prices[0];if(first)usePrice(x,first)}
+ persist();render();drawPrices();
+}
+function drawStockValue(){
+ let total=0,n=0;items.forEach(x=>{const a=stockAmount(x);if(a!==null){total+=a;n++}});
+ const qty=items.filter(x=>{const q=stockQty(x);return q!==null&&q!==undefined&&q!==''}).length;
+ $('mValue').textContent=rs(total);$('mValue').nextElementSibling.textContent=qty?`Quantity × primary landed cost · ${n} items counted`+(qty>n?` · ${qty-n} with quantity need a rate in the same unit`:''):'No stock quantities entered yet, so the value is zero.';
+ const th=$('costBody').closest('table').tHead.rows[0];if(!th.querySelector('.amt')){const h=document.createElement('th');h.className='amt';h.textContent='Stock amount';th.insertBefore(h,th.lastElementChild)}
+ [...$('costBody').rows].forEach(tr=>{const id=tr.dataset.id;if(!id||tr.querySelector('.amt'))return;const x=items.find(a=>a.id===id),a=stockAmount(x),td=document.createElement('td');td.className='amt';td.textContent=a===null?'—':rs(a);tr.insertBefore(td,tr.lastElementChild);tr.querySelector('.menu')?.insertAdjacentHTML('afterbegin',`<button onclick="openPrices('${id}')">Price history / primary rate</button>`)})}
+// lines with no usable rate in the PDF are still recorded
+PL.push([66,'Paper Plate 9"','Pkt',null,null,H],...[[114,'Cartoon tape 900g'],[115,'Selo Tape'],[116,'PVC Tape'],[117,'Masking Tape 1"'],[118,'Masking Tape 2"']].map(([n,t])=>[n,t,'',null,null,'ABS']));PL.sort((a,b)=>a[0]-b[0]);
+// similar products from other suppliers: added to history, never made primary automatically
+const ALT=[[11,'^White Roll',''],[12,'^Black Roll',''],[57,'Plate Khande',''],[58,'Plate Sadha',''],[62,'Alu. Container','^450'],[63,'Alu. Container','^660'],[69,'^Paper Plate','No. 10$'],[76,'^Napkin Tissue',''],[80,'^Straw$',''],[83,'Pata Dori',''],[84,'Pata Dori',''],[90,'Golo Poka',''],[94,'^D-cut',''],[95,'^D-cut',''],...[97,98,99,100,101].map(n=>[n,'^Jhadu$','']),[107,'Shalimar Indian Tunnel \\(',''],[108,'Shalimar Indian Tunnel \\(',''],[111,'Silpaulin Indian Tunnel',''],[125,'^Shalimar RainCoat','Single'],[125,'^Sarathi$','Single'],[134,'^Mop$','10T'],[135,'^Mop$','10T'],[138,'Shalimar Bike Cover',''],[139,'Panda Bag','Tiffin'],[146,'Tearable Roll',''],[147,'Tearable Roll','']];
+const lineOf=p=>+(String(p.source).match(/^Price list #(\d+)/)||[])[1];
+const SUPPLIERRATES_KEY='kamal_supplier_rates_v1';
+function supplierRateData(){return PL.map(l=>({no:l[0],particular:l[1],unit:l[2],rate:l[3],transport:l[4],supplier:l[5],wholesale:l[6]}))}
+function loadSupplierRates(){
+ try{const saved=JSON.parse(localStorage.getItem(SUPPLIERRATES_KEY));if(!Array.isArray(saved))return;
+ saved.forEach(s=>{const l=PL.find(a=>a[0]==s.no);if(!l)return;l[1]=String(s.particular||l[1]);l[2]=String(s.unit||l[2]);l[3]=s.rate===null?null:Number(s.rate);l[4]=s.transport===null?null:Number(s.transport);l[5]=String(s.supplier||'');l[6]=s.wholesale===null||s.wholesale===''?null:Number(s.wholesale)});
+ }catch(e){}
+}
+function importSupplierRates(){
+ ALT.forEach(([no,n,z])=>{const l=PL.find(a=>a[0]===no),rn=new RegExp(n),rz=new RegExp(z,'i');items.forEach(x=>{if(!rn.test(x.name)||!rz.test(x.size||''))return;x.prices=x.prices||[];if(!x.prices.some(p=>p.source==='Price list #'+no))x.prices.push(lineRecord(l))})});
+ items.forEach(x=>x.prices?.forEach(p=>{const l=PL.find(a=>a[0]===lineOf(p));if(l)p.particular=l[1]}));persist()}
+// undo supplier names that the price list import filled in, so items return to their usual order
+function clearImportedSuppliers(){items.forEach(x=>{if(x.supplier&&x.prices?.some(p=>String(p.source).startsWith('Price list')&&p.supplier===x.supplier))x.supplier=''});persist()}
+function priceLinks(){[['itemBody',2],['costBody',0]].forEach(([body,cell])=>[...$(body).rows].forEach(tr=>{const x=items.find(a=>a.id===tr.dataset.id);if(!x?.prices?.length||tr.querySelector('.plink'))return;
+ const names=new Set(x.prices.map(p=>p.supplier).filter(Boolean)).size,b=document.createElement('button');b.type='button';b.className='plink';b.dataset.label=names>1?`${names} supplier prices ›`:'Price details ›';b.setAttribute('aria-label',b.dataset.label);b.onclick=e=>{e.stopPropagation();openPrices(x.id)};tr.cells[cell].append(b)}))}
+function resetOrder(){if(!confirm('Remove your dragged and inserted positions and use the default order (category, name, size)?'))return;items.forEach(x=>{delete x.pos;delete x.near});if(persist()){render();alert('Default order restored.')}}
+function openCount(){closeMenus();$('cqSearch').value='';
+ $('cqList').innerHTML=[...items].sort(byCat).map(x=>{const p=primaryOf(x),note=!p?'No rate yet':unitKey(p.unit)!==unitKey(x.unit)?`Rate is per ${p.unit}, stock is in ${x.unit||'no unit'}: not counted`:`${rs(landed(p))} per ${x.unit}`;
+  return `<label class="cq"><span><b>${esc(x.name)}</b> ${esc(x.size||'')}<small>${esc(x.category)} · ${esc(note)}</small></span><input type="number" min="0" step="any" inputmode="decimal" data-id="${x.id}" value="${x.physical??''}" data-old="${x.physical??''}" placeholder="${esc(x.unit||'qty')}"></label>`}).join('');$('countDlg').showModal()}
+function filterCount(){const q=$('cqSearch').value.trim().toLowerCase();document.querySelectorAll('#cqList .cq').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q))}
+function saveCount(){const changed=[...document.querySelectorAll('#cqList input')].filter(i=>i.value!==i.dataset.old);
+ if(changed.some(i=>i.value!==''&&Number(i.value)<0)){alert('Quantities cannot be below zero.');return}
+ changed.forEach(i=>{const x=items.find(a=>a.id===i.dataset.id);if(x)x.physical=i.value===''?null:Number(i.value)});if(persist()){$('countDlg').close();render()}}
+function clearItemFilters(){['itemSearch','catFilter','unitFilter','stockFilter'].forEach(id=>$(id).value='');$('sortItems').value='category';renderItems()}
+function clearCostFilters(){['costSearch','costCatFilter','costStatus'].forEach(id=>$(id).value='');$('costSort').value='category';renderCosts()}
+function openItem(id=null){insertAt=null;editingId=id;$('supplierList').innerHTML=[...new Set(items.map(x=>x.supplier).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">`).join('');costOnlyId=null;let x=items.find(a=>a.id===id)||{};$('itemModalTitle').textContent=id?'Edit item':'Add item';[['fCategory','category'],['fName','name'],['fSupplier','supplier'],['fSize','size'],['fUnit','unit'],['fRemarks','remarks']].forEach(([a,b])=>$(a).value=x[b]||'');[['fBook','book'],['fPhysical','physical'],['fRate','rate'],['fTransport','transport'],['fOther','other']].forEach(([a,b])=>$(a).value=x[b]??'');$('newSaleRateSection').hidden=!!id;$('newTierRows').innerHTML='';if(!id)addTier({},'newTierRows');$('duplicateNotice').style.display='none';$('itemModal').classList.add('show')}
+function openEdit(id){openItem(id)}
+function openCost(id){openItem(id);$('itemModalTitle').textContent='Edit purchase costs';$('fCategory').disabled=$('fName').disabled=$('fSize').disabled=$('fUnit').disabled=true}
+function openCostForNew(){openItem();$('itemModalTitle').textContent='Add item and purchase cost'}
+function closeModal(){$('itemModal').classList.remove('show');['fCategory','fName','fSize','fUnit'].forEach(id=>$(id).disabled=false);editingId=null}
+function saveItem(){
+ const category=$('fCategory').value.trim(),name=$('fName').value.trim(),size=$('fSize').value.trim(),unit=$('fUnit').value.trim();
+ if(!category||!name){alert('Category and item name are required.');return}
+ const duplicate=items.find(x=>x.id!==editingId&&dupKey(x)===dupKey({name,size}));
+ if(duplicate){alert(`Duplicate item.\n"${duplicate.name}" with size "${duplicate.size||'(none)'}" already exists in ${duplicate.category}.\n\nRename this item or change its size.`);$('fSize').focus();return}
+ let saleTiers=[];
+ if(!editingId){
+  const rows=[...$('newTierRows').children].map(d=>[...d.querySelectorAll('input')].map(i=>i.value.trim())).filter(([q,r])=>q!==''||r!=='');
+  if(rows.some(([q,r])=>q===''||r===''||Number(q)<0||Number(r)<0)){alert('Each sale-rate level needs a quantity and a rate, not below zero.');return}
+  saleTiers=rows.map(([q,r])=>({qty:Number(q),rate:Number(r)})).sort((a,b)=>a.qty-b.qty);
+  if(new Set(saleTiers.map(t=>t.qty)).size!==saleTiers.length){alert('Two sale-rate levels have the same quantity.');return}
+ }
+ const old=items.find(x=>x.id===editingId)||{};
+ const val=id=>{let v=$(id).value;return v===''?null:Number(v)};
+ const obj={...old,...(!editingId?{sales:saleTiers}:{}),supplier:$('fSupplier').value.trim(),...(!editingId&&insertAt?{near:insertAt}:{}),id:editingId||('item'+Date.now()+Math.random().toString(36).slice(2,7)),category,name,size,unit,book:val('fBook'),physical:val('fPhysical'),remarks:$('fRemarks').value.trim(),rate:val('fRate'),transport:val('fTransport'),other:val('fOther'),created:old.created||new Date().toISOString()};
+ if(editingId)items=items.map(x=>x.id===editingId?obj:x);else items.push(obj);
+ persist();closeModal();render();
+}
+function duplicateItem(id){let x=items.find(a=>a.id===id);if(!x)return;let copy={...x,id:'item'+Date.now()+Math.random().toString(36).slice(2,6),created:new Date().toISOString()};items.push(copy);persist();render()}
+function deleteItem(id){let x=items.find(a=>a.id===id);if(!x||!confirm(`Delete "${x.name}"${x.size?' ('+x.size+')':''}?`))return;items.forEach(a=>{if(a.near?.id===id){if(x.near)a.near=x.near;else delete a.near}});items=items.filter(a=>a.id!==id);selected.delete(id);persist();render()}
+function toggleMenu(e,id){
+ e.preventDefault();e.stopPropagation();
+ const el=$(id),button=e.currentTarget,was=el.classList.contains('open');
+ closeMenus();
+ if(was)return;
+ el.classList.add('open');
+ button.setAttribute('aria-expanded','true');
+ // Menus use viewport coordinates because their table cells may be inside scrolling containers.
+ const r=button.getBoundingClientRect(),w=el.getBoundingClientRect().width||160,h=el.getBoundingClientRect().height||120;
+ const left=Math.max(8,Math.min(innerWidth-w-8,r.right-w));
+ const top=r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+4;
+ el.style.left=left+'px';el.style.top=top+'px';
+}
+function runRowAction(e,action,id){
+ e.preventDefault();e.stopPropagation();closeMenus();
+ if(action==='cost')openCost(id);
+ else if(action==='item')openEdit(id);
+ else if(action==='duplicate')duplicateItem(id);
+ else if(action==='delete')deleteItem(id);
+}
+function closeMenus(){document.querySelectorAll('.menu.open').forEach(x=>{x.classList.remove('open');const b=x.parentElement?.querySelector('.dots');if(b)b.setAttribute('aria-expanded','false')})}
+document.addEventListener('click',closeMenus);addEventListener('scroll',closeMenus,true);addEventListener('resize',closeMenus);
+function selectOne(id,on){on?selected.add(id):selected.delete(id)}
+function toggleAll(on){document.querySelectorAll('#itemBody input[type=checkbox]').forEach(c=>{c.checked=on;let id=c.getAttribute('onchange').match(/'([^']+)'/)[1];on?selected.add(id):selected.delete(id)})}
+function selectVisible(){document.querySelectorAll('#itemBody input[type=checkbox]').forEach(c=>{c.checked=true;let id=c.getAttribute('onchange').match(/'([^']+)'/)[1];selected.add(id)});$('selectAll').checked=true}
+function bulkDelete(){if(!selected.size){alert('Select items first.');return}if(!confirm(`Delete ${selected.size} selected item(s)?`))return;items=items.filter(x=>!selected.has(x.id));selected.clear();persist();render()}
+function printCurrent(){openPreview()}
+function buildSheets(){
+ $('sheets')?.remove();$('pageSize')?.remove();document.body.classList.remove('listprint');
+ const page=document.querySelector('.page.active').id;
+ if(page!=='items'&&page!=='costs'){
+  const portrait=page==='home',style=document.createElement('style');style.id='pageSize';style.textContent=`@page{size:A4 ${portrait?'portrait':'landscape'};margin:10mm}@media print{body{margin:0}}`;document.head.appendChild(style);
+  const box=document.createElement('div');box.id='sheets';box.className='page-preview';const sheet=document.createElement('div');sheet.className='page-sheet';sheet.style.width=portrait?'190mm':'277mm';
+  const copy=$(page).cloneNode(true);copy.classList.add('page-copy','active');copy.querySelectorAll('.no-print,input,button,select,textarea').forEach(el=>el.remove());
+  copy.querySelectorAll('.tablewrap').forEach(el=>{el.style.maxHeight='none';el.style.overflow='visible'});
+  sheet.append(copy);box.append(sheet);document.body.appendChild(box);document.body.classList.add('listprint');return;
+ }
+ const four=$('perSheet').value==='4',cost=page==='costs',grouped=$(cost?'costSort':'sortItems').value==='category';
+ const st=document.createElement('style');st.id='pageSize';st.textContent=`@page{size:A4 ${four?'portrait':'landscape'};margin:7mm}@media print{body{margin:0}}`;document.head.appendChild(st);
+ const box=document.createElement('div');box.id='sheets';if(four)box.className='four';document.body.appendChild(box);document.body.classList.add('listprint');
+ const head=(cost?['Item','Unit','Rate','Transport','Other','Total']:['Item','Unit','Book','Physical','Diff']).map(h=>`<th>${h}</th>`).join('');
+ let sheet,mini,body,count=0,last=null;
+ function newMini(){if(count%(four?4:2)===0){sheet=document.createElement('div');sheet.className='sheet';box.appendChild(sheet)}
+  mini=document.createElement('div');mini.className='mini';mini.innerHTML=`<div class="mhead"><span>${cost?'Purchase costs (Rs.)':'Item list'}</span><span>${new Date().toLocaleDateString()} · Page ${++count}</span></div><table><thead><tr>${head}</tr></thead><tbody></tbody></table>`;sheet.appendChild(mini);body=mini.querySelector('tbody')}
+ newMini();
+ document.querySelectorAll(cost?'#costBody tr':'#itemBody tr').forEach(tr=>{
+  const c=[...tr.cells].map(td=>td.textContent.trim());if(c.length<5)return;
+  const cat=cost?c[1]:c[1],name=cost?c[0]:c[2],size=cost?c[2]:c[3];
+  const label=esc(name)+(size&&size!=='—'?' · '+esc(size):'')+(grouped?'':` (${esc(cat)})`)+(!cost&&c[8]!=='—'?`<br><i>${esc(c[8])}</i>`:'');
+  const vals=cost?[c[7],...c.slice(3,7).map(v=>v.replace('Rs. ',''))]:[c[4],c[5],c[6]==='—'?'':c[6],c[7]==='—'?'':c[7]];
+  const row=`<tr><td>${label}</td>${vals.map((v,i)=>`<td${i?' class="r"':''}>${esc(v)}</td>`).join('')}</tr>`;
+  const group=`<tr class="group"><td colspan="${vals.length+1}">${esc(cat)}</td></tr>`;
+  const html=(grouped&&cat!==last?group:'')+row;last=cat;
+  body.insertAdjacentHTML('beforeend',html);
+  const limit=mini.getBoundingClientRect().bottom-4;
+  if(body.getBoundingClientRect().bottom>limit&&body.rows.length>(grouped?2:1)){
+   body.lastElementChild.remove();if(body.lastElementChild?.className==='group')body.lastElementChild.remove();
+   newMini();body.insertAdjacentHTML('beforeend',(grouped?group:'')+row)}
+ });
+}
+addEventListener('beforeprint',buildSheets);
+function exportBackup(){const blob=new Blob([JSON.stringify({version:3,exported:new Date().toISOString(),items,categories:cats},null,2)],{type:'application/json'});download(blob,'kamal-traders-stock-backup.json')}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.items))throw Error();if(confirm(`Restore ${d.items.length} item records? This replaces current browser data.`)){items=d.items;cats=Array.isArray(d.categories)?d.categories:cats;selected.clear();dirty=false;addBagSizes();render();alert('Backup restored.')}}catch(err){alert('Invalid backup file.')}e.target.value=''};r.readAsText(f)}
+function exportCSV(){let cols=['category','name','size','unit','book','physical','remarks','rate','transport','other'];let csv=[cols.join(','),...[...items].sort(byCat).map(x=>cols.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'stock-items.csv')}
+function importCSV(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let lines=r.result.split(/\r?\n/).filter(Boolean);let head=lines.shift().split(',').map(x=>x.replace(/"/g,'').trim());let parse=line=>{let a=[],s='',q=false;for(let c of line){if(c==='"')q=!q;else if(c===','&&!q){a.push(s);s=''}else s+=c}a.push(s);return a};let add=lines.map(line=>{let a=parse(line),o={};head.forEach((k,i)=>o[k]=a[i]??'');return {...o,id:'csv'+Date.now()+Math.random().toString(36).slice(2),book:num(o.book),physical:num(o.physical),rate:num(o.rate),transport:num(o.transport),other:num(o.other),created:new Date().toISOString()}}).filter(x=>x.name&&x.category);const seen=new Set(items.map(dupKey)),total=add.length;add=add.filter(x=>{const k=dupKey(x);if(seen.has(k))return false;seen.add(k);return true});if(!add.length)alert('Nothing to import. All these items are already in the list.');else if(confirm(`Import ${add.length} new item(s)? ${total-add.length} duplicate row(s) will be skipped.`)){items.push(...add);persist();render();alert('CSV imported.')}e.target.value=''};r.readAsText(f)}
+function download(blob,name){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+try{$('perSheet').value=localStorage.getItem('kamal_per_sheet')||'2'}catch(e){}const F={};
+function setupFilters(key,search,clearFn,renderFn,extra){
+ const bar=$(search).parentElement,panel=document.createElement('div'),btn=document.createElement('button');
+ panel.className='fpanel';btn.className='light ftoggle';btn.type='button';
+ const clear=bar.querySelector(`button[onclick="${clearFn}()"]`);
+ [...bar.querySelectorAll('select')].forEach(el=>{const l=document.createElement('label');l.append({catFilter:'Category',costCatFilter:'Category',unitFilter:'Unit',stockFilter:'Stock status',costStatus:'Cost details',sortItems:'Sort by',costSort:'Sort by'}[el.id],el);panel.append(l)});
+ panel.insertAdjacentHTML('beforeend',extra.map(([id,label,opts])=>`<label>${label}${opts?`<select id="${id}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`:`<input id="${id}" type="number" step="any" inputmode="decimal" placeholder="Any">`}</label>`).join(''));
+ panel.append(clear);$(search).after(btn);bar.append(panel);
+ const label=()=>{const n=[...panel.querySelectorAll('input,select')].filter(e=>e.value&&!e.id.toLowerCase().includes('sort')).length;btn.textContent=(panel.classList.contains('open')?'Hide filters':'Filters')+(n?` (${n} on)`:'');btn.setAttribute('aria-expanded',panel.classList.contains('open'))};
+ const close=()=>{panel.classList.remove('open');label()};
+ btn.onclick=()=>{panel.classList.toggle('open');label()};
+ panel.addEventListener('input',()=>{renderFn();label()});panel.addEventListener('change',()=>{renderFn();label()});
+ clear.onclick=()=>{extra.forEach(([id])=>$(id).value='');window[clearFn]();label()};clear.removeAttribute('onclick');
+ document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ F[key]=extra;label();
+}
+const val_=id=>$(id)?$(id).value:'';
+function more(k,x){
+ const p=k==='i'?'x':'y',n=k==='i'?x.physical:totalCost(x),min=val_(p+'Min'),max=val_(p+'Max'),age=val_(p+'Age'),rem=val_('xRem'),dup=val_(p+'Dup');
+ if((min!==''||max!=='')&&(n===null||(min!==''&&n<Number(min))||(max!==''&&n>Number(max))))return false;
+ if(age&&Date.now()-new Date(x.created)>Number(age)*864e5)return false;
+ if(k==='i'&&rem&&(rem==='yes')!==!!x.remarks)return false;
+ if(k==='c'&&val_('yUnit')&&x.unit!==val_('yUnit'))return false;
+ if(dup&&items.filter(o=>o.name.trim().toLowerCase()===x.name.trim().toLowerCase()).length<2)return false;
+ return true;
+}
+const AGE=[['','Any time'],['7','Last 7 days'],['30','Last 30 days'],['365','Last year']],DUP=[['','All items'],['yes','Repeated names only']];
+setupFilters('i','itemSearch','clearItemFilters',renderItems,[['xMin','Physical stock from'],['xMax','Physical stock to'],['xAge','Added',AGE],['xRem','Remarks',[['','Any'],['yes','Has remarks'],['no','No remarks']]],['xDup','Duplicates',DUP]]);
+setupFilters('c','costSearch','clearCostFilters',renderCosts,[['yUnit','Unit',[['','All units']]],['yMin','Landed cost from'],['yMax','Landed cost to'],['yAge','Added',AGE],['yDup','Duplicates',DUP]]);
+$('sortItems').insertAdjacentHTML('beforeend','<option value="nameDesc">Item name Z to A</option><option value="oldest">Oldest first</option><option value="stockLow">Lowest physical stock</option>');
+document.querySelectorAll('#sortItems option,#costSort option').forEach(o=>o.textContent=o.textContent.replace('Sort: ',''));
+document.querySelectorAll('.tablewrap').forEach(w=>{
+ const r=document.createElement('input');r.type='range';r.className='xscroll';r.min=0;r.value=0;r.setAttribute('aria-label','Scroll table sideways');w.before(r);
+ const size=()=>{const m=w.scrollWidth-w.clientWidth;r.max=m;r.hidden=m<2;r.value=w.scrollLeft;r.style.setProperty('--thumb',Math.max(48,r.clientWidth*w.clientWidth/w.scrollWidth||48)+'px')};
+ r.oninput=()=>w.scrollLeft=r.value;w.addEventListener('scroll',()=>r.value=w.scrollLeft);
+ const ro=new ResizeObserver(size);ro.observe(w);ro.observe(w.querySelector('table'));
+});
+
+// ---- GitHub cloud storage (through a Cloudflare Worker; never expose a GitHub token here) ----
+const CLOUD_ENDPOINT_KEY='kamal_stock_cloud_endpoint_v1';
+let cloudReady=false, cloudTimer=null, cloudBusy=false, cloudLastLocalChange=0;
+function cloudEndpoint(){return (localStorage.getItem(CLOUD_ENDPOINT_KEY)||$('cloudEndpoint')?.value||'').trim().replace(/\/+$/,'')}
+function cloudAdminKey(){return sessionStorage.getItem('kamal_stock_cloud_admin_key')||$('cloudKey')?.value||''}
+function cloudStatus(message, bad=false){const el=$('cloudStatus');if(el){el.textContent=message;el.style.color=bad?'#c2413b':'#12805c'}}
+function cloudHeaders(){return {'Content-Type':'application/json','X-Admin-Key':cloudAdminKey()}}
+async function cloudRequest(method, body){
+ const endpoint=cloudEndpoint();if(!endpoint)throw new Error('Enter your Cloudflare Worker URL in Settings.');
+ const response=await fetch(endpoint,{method,headers:cloudHeaders(),...(body?{body:JSON.stringify(body)}:{})});
+ let result={};try{result=await response.json()}catch(e){}
+ if(!response.ok)throw new Error(result.error||`Cloud request failed (${response.status})`);
+ return result;
+}
+async function cloudConnect(){
+ const endpoint=$('cloudEndpoint').value.trim(),key=$('cloudKey').value;
+ if(!endpoint||!key){cloudStatus('Enter the Worker URL and admin key.',true);return}
+ localStorage.setItem(CLOUD_ENDPOINT_KEY,endpoint);sessionStorage.setItem('kamal_stock_cloud_admin_key',key);
+ cloudStatus('Connecting and loading GitHub data…');
+ try{
+  const result=await cloudRequest('GET');
+  if(!result.data||!Array.isArray(result.data.items))throw new Error('Cloud data file is missing or has an invalid format. Publish local data to initialize it.');
+  items=result.data.items;cats=Array.isArray(result.data.categories)?result.data.categories:[];
+  if(Array.isArray(result.data.supplierRates)){localStorage.setItem(SUPPLIERRATES_KEY,JSON.stringify(result.data.supplierRates));loadSupplierRates()}
+  localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CKEY,JSON.stringify(cats));
+  cloudReady=true;render();cloudStatus(`Connected · ${items.length} items loaded from GitHub`);
+ }catch(e){cloudReady=false;cloudStatus(e.message,true)}
+}
+async function cloudPublish(){
+ const endpoint=$('cloudEndpoint').value.trim(),key=$('cloudKey').value;
+ if(!endpoint||!key){cloudStatus('Enter the Worker URL and admin key.',true);return}
+ if(!confirm('Publish this browser’s current items and categories to GitHub? This will replace the cloud data file.'))return;
+ localStorage.setItem(CLOUD_ENDPOINT_KEY,endpoint);sessionStorage.setItem('kamal_stock_cloud_admin_key',key);
+ cloudStatus('Publishing local data to GitHub…');
+ try{await cloudRequest('PUT',{data:{version:3,updated:new Date().toISOString(),items,categories:cats,supplierRates:supplierRateData()}});
+  cloudReady=true;cloudStatus(`Published · ${items.length} items saved to GitHub`);
+ }catch(e){cloudStatus(e.message,true)}
+}
+async function cloudSyncNow(){
+ if(!cloudReady){await cloudConnect();return}
+ cloudStatus('Syncing…');
+ try{const result=await cloudRequest('PUT',{data:{version:3,updated:new Date().toISOString(),items,categories:cats,supplierRates:supplierRateData()}});
+ cloudStatus(`Synced · ${items.length} items saved to GitHub`);
+ }catch(e){cloudStatus(e.message,true)}
+}
+function queueCloudSave(){
+ if(!cloudReady||!cloudEndpoint()||!cloudAdminKey())return;
+ cloudLastLocalChange=Date.now();cloudStatus('Local change pending cloud sync…');
+ clearTimeout(cloudTimer);
+ cloudTimer=setTimeout(async()=>{
+  if(cloudBusy)return;
+  cloudBusy=true;const changeAt=cloudLastLocalChange;
+  try{
+   await cloudRequest('PUT',{data:{version:3,updated:new Date().toISOString(),items,categories:cats,supplierRates:supplierRateData()}});
+   if(changeAt===cloudLastLocalChange)cloudStatus(`Synced · ${items.length} items saved to GitHub`);
+  }catch(e){cloudStatus('Cloud sync failed: '+e.message,true)}
+  finally{cloudBusy=false}
+ },1200);
+}
+function initCloudSettings(){
+ const endpoint=localStorage.getItem(CLOUD_ENDPOINT_KEY)||'';
+ if($('cloudEndpoint'))$('cloudEndpoint').value=endpoint;
+ if(endpoint&&sessionStorage.getItem('kamal_stock_cloud_admin_key')){
+  $('cloudKey').value=sessionStorage.getItem('kamal_stock_cloud_admin_key');
+  cloudConnect();
+ }
+}
+
+load();try{const c=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(c))cats=c}catch(e){}$('sortItems').value=$('costSort').value='category';try{if(!localStorage.getItem('kamal_bag_sizes_v1')){addBagSizes();localStorage.setItem('kamal_bag_sizes_v1','1')}}catch(e){addBagSizes()}
+for(const [page,search] of [['items','itemSearch'],['costs','costSearch']]){const sec=$(page),bar=$(search).parentElement,panel=bar.querySelector('.fpanel'),l=document.createElement('label');l.append('Search',$(search));panel.prepend(l);bar.prepend(sec.querySelector('.pagehead .primary'));sec.querySelector('.pagehead').remove();bar.querySelectorAll(':scope>button[onclick="selectVisible()"],:scope>button[onclick="printCurrent()"]').forEach(b=>b.remove())}
+const io=$('csvFile').parentElement;io.className='csvtools';$('settings').querySelector('.panel').append(io);io.querySelector('[onclick="bulkDelete()"]').remove();document.querySelector('#items>.toolbar+.toolbar').style.display='none';
+// one-time update from stock-items.csv; stock, cost and supplier details already entered are kept
+const CSV_ROWS=[["Plastic Bag","Fresh Bag (LD झोला) - LD झोला","1/2 kg (5*9)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","1 kg (6*12)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","2 kg (7*14)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","3 kg (9*16)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","5 kg (12*20)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","10kg","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","15kg","kg"],["Plastic Bag","Gaida Chap Bag","1 kg (6*12)","kg"],["Plastic Bag","Gaida Chap Bag","2 kg (7*14)","kg"],["Plastic Bag","Gaida Chap Bag","3 kg (9*16)","kg"],["Plastic Bag","Gaida Chap Bag","5 kg (12*20)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","1/2 kg (5*9)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","1 kg (6*12)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","2 kg (7*14)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","3 kg (9*16)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","5 kg (12*20)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","8kg","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","10kg","kg"],["Plastic Bag","Kanxi LD Bag","1 kg (6*12)","kg"],["Plastic Bag","Kanxi LD Bag","2 kg (7*14)","kg"],["Plastic Bag","Kanxi LD Bag","3 kg (9*16)","kg"],["Plastic Bag","Kanxi LD Bag","5 kg (12*20)","kg"],["Plastic Bag","Ld Jhola Kalika","1 kg (6*12)","kg"],["Plastic Bag","Ld Jhola Kalika","2 kg (7*14)","kg"],["Plastic Bag","Ld Jhola Kalika","3 kg (9*16)","kg"],["Plastic Bag","Ld Jhola Kalika","5 kg (12*20)","kg"],["Plastic Bag","Ld Jhola Kalika","8 kg","kg"],["Plastic Bag","Ld Jhola Kalika","10 kg","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal झोला","1/2 kg (5*9)","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal","1 kg (6*12)","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal","2 kg (7*14)","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal","3 kg (9*16)","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal","5 kg (12*20)","kg"],["Plastic Bag","Sp1 color Plastic bag","1 kg (6*12)","kg"],["Plastic Bag","Sp1 color Plastic bag","2 kg (7*14)","kg"],["Plastic Bag","Sp1 color Plastic bag","3 kg (9*16)","kg"],["Plastic Bag","Sp1 color Plastic bag","5 kg (12*20)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - रातो झोला","1/2 kg (5*9)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - ST bag","1 kg (6*12)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - ST bag","2 kg (7*14)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - ST bag","3 kg (9*16)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - ST bag","5 kg (12*20)","kg"],["Plastic Bag","TPT Hariyo Bag","30kg (21*35)","kg"],["Plastic Bag","हात्तीछाप झोला (Hatichap)","1 kg (6*12)","kg"],["Plastic Bag","हात्तीछाप झोला (Hatichap)","2 kg (7*14)","kg"],["Plastic Bag","हात्तीछाप झोला (Hatichap)","3 kg (9*16)","kg"],["Plastic Bag","हात्तीछाप झोला (Hatichap)","5 kg (12*20)","kg"],["Packing Plastic","Agro Tree/plant Pouch (Biruwa)","All Sizes","kg"],["Packing Plastic","Bopp Packing [fancy packing]","L","kg"],["Packing Plastic","Bopp Packing [fancy packing]","M","kg"],["Packing Plastic","Bopp Packing [fancy packing]","S","kg"],["Packing Plastic","Clean Film Wrapping","L","pcs"],["Packing Plastic","Clean Film Wrapping","S","pcs"],["Packing Plastic","Ld Packing","3x4","inch"],["Packing Plastic","Ld Packing","4x5","inch"],["Packing Plastic","Ld Packing","5x7","inch"],["Packing Plastic","Ld Packing","6x8","inch"],["Packing Plastic","Ld Packing","7x10","inch"],["Packing Plastic","Ld Packing","9x12","inch"],["Packing Plastic","Ld Packing","10x14","inch"],["Packing Plastic","Ld Packing","12*18","inch"],["Packing Plastic","Ld Packing","18*30","inch"],["Packing Plastic","PP packing","All Sizes (8*10)","kg"],["Plastic Roll & Bora","Black Roll Sheet","3 ft","roll/kg"],["Plastic Roll & Bora","Black Roll Sheet","4 ft","roll/kg"],["Plastic Roll & Bora","Dhalan Plastic","Standard","kg"],["Plastic Roll & Bora","Grabage Bag Tearable Roll","Small","pcs"],["Plastic Roll & Bora","Grabage Bag Tearable Roll","Large","pcs"],["Plastic Roll & Bora","Grabage- Black Bag [नगरपालिका]","Standard","kg"],["Plastic Roll & Bora","Grabage- Green Bag [Home Bin]","Large","kg"],["Plastic Roll & Bora","Mulching Roll","Standard","kg"],["Plastic Roll & Bora","PP Woven Fabrics (Bora) - Dana Bora","Standard","pcs"],["Plastic Roll & Bora","PP Woven Fabrics (Bora) - Fancy Bora","Standard","pcs"],["Plastic Roll & Bora","White Roll Meter Sheet","3 ft","roll/kg"],["Plastic Roll & Bora","White Roll Meter Sheet","4 ft","roll/kg"],["Plastic Roll & Bora","ओढने प्लास्टिक Mix TPt","200 gsm","kg"],["Plastic Roll & Bora","ओढने प्लास्टिक फ्रेस","200 gsm","kg"],["Plastic Roll & Bora","ओढने प्लास्टिक फ्रेस","500 gsm","kg"],["Plastic Roll & Bora","ओढने प्लास्टिक सादा","200 gsm","kg"],["Plastic Roll & Bora","Grabage Bag Tearable Roll Double","small","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","8*10 (vvs)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","9*12(vs)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","10*14(s)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","12*16(m)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","14*18(l)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","16*20(xl)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","18*22(xxl)","pcs"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","8*10 (vvs)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","9*12(vs)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","10*14(s)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","12*16(m)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","14*18(l)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","16*20(xl)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","18*22(xxl)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","8*10 (vvs)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","9*12(vs)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","10*14(s)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","12*16(m)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","14*18(l)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","16*20(xl)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","18*22(xxl)","kg"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 1","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 2","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 3","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 4","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 5","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 6","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Tiffin Bag","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 1","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 2","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 3","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 4","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 5","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 6","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 7","pcs"],["Shopping/Fancy Bag & Jebra","सादा फिता वाला जेब्रा","Size 7","pcs"],["Shopping/Fancy Bag & Jebra","सादा फिता वाला जेब्रा","Size 8","pcs"],["Rain Coat & Bike Cover","Bike Cover - कपडा Bike Cover","","pcs"],["Rain Coat & Bike Cover","Bike Cover - Shalimar Bike Cover","Standard","pcs"],["Rain Coat & Bike Cover","Sarathi","Full Set","pcs"],["Rain Coat & Bike Cover","Sarathi","Single","pcs"],["Rain Coat & Bike Cover","Shalimar RainCoat","Full Set","pcs"],["Rain Coat & Bike Cover","Shalimar RainCoat","Junior","pcs"],["Rain Coat & Bike Cover","Shalimar RainCoat","Single","pcs"],["Rain Coat & Bike Cover","Silpaulin","Single","pcs"],["Rain Coat & Bike Cover","SuperMan Raincoat","Single","pcs"],["Rain Coat & Bike Cover","Tandon","Single","pcs"],["Rain Coat & Bike Cover","Tandon (Eco paulin)","Full Set","pcs"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","6*9","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","9*12","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","12*15","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","12*18","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","15*18","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","18*24","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","18*30","sq.ft"],["Tripal","ITPPL Check Pal","6*9","sq.ft"],["Tripal","ITPPL Check Pal","9*12","sq.ft"],["Tripal","ITPPL Check Pal","12*15","sq.ft"],["Tripal","ITPPL Check Pal","15*18","sq.ft"],["Tripal","ITPPL Check Pal","18*24","sq.ft"],["Tripal","Shalimar Indian Tunnel Cutting (Blue)","10ft","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","6*9","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","9*12","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","12*15","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","15*18","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","18*24","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","18*30","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal (Black)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","9*12","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","12*15","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","15*18","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","18*24","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","9*12","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","12*15","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","15*18","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","18*24","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","9*12","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","12*15","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","15*18","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","18*24","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","18*36","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","20*40 (6*12m)","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","9*12","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","12*15","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","15*18","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","18*24","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","18*36","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","20*40 (6*12m)","sq.ft"],["Tripal","Tunnel Tripal - Silpaulin Indian Tunnel","18*36","sq.ft"],["Rope","Choya","Standard","kg"],["Rope","Nilon Dori Ramro","4/6 mm","kg"],["Rope","Nilon Dori Ramro","8 mm","kg"],["Rope","Nilon Dori Ramro","10 mm","kg"],["Rope","Nilon Dori Ramro","12 mm","kg"],["Rope","Nilon Dori Ramro","14 mm","kg"],["Rope","Nilon Dori Ramro","16 mm","kg"],["Rope","Nilon Dori Ramro","18 mm","kg"],["Rope","Nilon Dori Ramro","","kg"],["Rope","Other Dori - Bike Rope गोलो","Big","pcs"],["Rope","Other Dori - Bike Rope गोलो","Small","pcs"],["Rope","Other Dori - Bike Rope च्याप्लो","Standard","pcs"],["Rope","Other Dori - Ramro Seto Pata Dori","Standard","kg"],["Rope","PP Dori - Damlo Dori","6 mm","kg"],["Rope","PP Dori - Damlo Dori","8 mm","kg"],["Rope","PP Dori - Damlo Dori","10 mm","kg"],["Rope","PP Dori - Damlo Dori","12 mm","kg"],["Rope","PP Dori - Damlo Dori","16 mm","kg"],["Rope","PP Dori - Damlo Dori","18 mm","kg"],["Rope","PP Dori - Nake Dori","Standard","kg"],["Rope","Sutali Dori - Anda Sutali","Standard","kg"],["Rope","Sutali Dori - Gajab Sutali","Standard","kg"],["Rope","Sutali Dori - Golo Poka Sutali","Standard","kg"],["Rope","Sutali Dori - Mayur Fresh Sutali","Standard","kg"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Duna Tapari with silver plating","No. 7","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Duna Tapari with silver plating","No. 8","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 6","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 7","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 8","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 9","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 10","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 12","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Plastic Forks","Standard","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Plastic Kachaura","Standard","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Plastic Spoon","Standard","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Tooth Pick","Box","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Tooth Pick","Packets","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Plate Khande","Large (ठूलो)","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Plate Khande","Small (सानो)","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Plate Sadha","Large (ठूलो)","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Plate Sadha","Small (सानो)","pcs"],["Aluminium Products","Alu. Container","450 ml - 80 pcs pack","pack"],["Aluminium Products","Alu. Container","450 ml - 100 pcs pack","pack"],["Aluminium Products","Alu. Container","660 ml - 80 pcs pack","pack"],["Aluminium Products","Alu. Container","660 ml - 100 pcs pack","pack"],["Aluminium Products","Alu. Foil Or Silver paper/roll","700 gm","roll"],["Aluminium Products","Alu. Foil Or Silver paper/roll","1 kg","roll"],["Aluminium Products","Alu. Rider","6*8","Pkt"],["Aluminium Products","Alu. Rider","7*9","Pkt"],["Plastic Straw","Straw","Normal","pkt"],["Plastic/Paper Glass","Paper Cup","130 ml","pcs"],["Plastic/Paper Glass","Paper Cup","180 ml","pcs"],["Plastic/Paper Glass","Paper Cup","210 ml","pcs"],["Plastic/Paper Glass","Paper Cup","250 ml","pcs"],["Plastic/Paper Glass","Plastic Glass","130 ml","pcs"],["Plastic/Paper Glass","Plastic Glass","200 ml","pcs"],["Plastic/Paper Glass","Plastic Glass","250 ml","pcs"],["Plastic/Paper Glass","Plastic Glass","250 ml thick","pcs"],["Napkin/Tissue Paper","Napkin Tissue","Large Packet (100 pcs)","packet"],["Napkin/Tissue Paper","Napkin Tissue","Small Packet (50 pcs)","packet"],["Napkin/Tissue Paper","Popup Tissue Paper - Sumi Popup","25 pcs","packet"],["Napkin/Tissue Paper","Popup Tissue Paper - Sumi Popup","144 pcs","packet"],["Napkin/Tissue Paper","Popup Tissue Paper - Sumi Popup","250 pcs","packet"],["Napkin/Tissue Paper","Popup Tissue Paper - White Rabbit","Standard","packet"],["Napkin/Tissue Paper","Toilet Paper - Sumi Toilet Paper(10 *10 =100pcs)","L","packet"],["Napkin/Tissue Paper","Toilet Paper - Sumi Toilet Paper(10 *10 =100pcs)","S","packet"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cartoon Tape","200 gm","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cartoon Tape","800 gm","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cartoon Tape","900 gm","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cello Tape","0.5 inch (Ramro)","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cello Tape","0.5 inch (Sasto)","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Glitter Tape","10 pcs pack","pack"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","22","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","23","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","24","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","25","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","26","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Masking Tape","1 inch x 10 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Masking Tape","1 inch x 20 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Megha","75 gm","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Renko Tape","22 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Renko Tape","30 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Renko Tape","42 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Dhaja Pataka","Standard","pcs"],["Cartoon & Other Tape (ABS Supply)","Mask","Box - Ramro","packet"],["Cartoon & Other Tape (ABS Supply)","Mask","Box - Sasto (Bacha)","box"],["Cartoon & Other Tape (ABS Supply)","Mask","Sasto","box"],["Cartoon & Other Tape (ABS Supply)","Pvc Tape (कालो Electric Tape)","Large (ठूलो)","pcs"],["Cartoon & Other Tape (ABS Supply)","Pvc Tape (कालो Electric Tape)","Small (सानो)","pcs"],["Cartoon & Other Tape (ABS Supply)","Scrioor","1201","pcs"],["Cartoon & Other Tape (ABS Supply)","Scrioor","1203","pcs"],["Cartoon & Other Tape (ABS Supply)","Scrioor","1204","pcs"],["Cartoon & Other Tape (ABS Supply)","Scrioor","1205","pcs"],["Gloves, Pipe & Rubber Band","Garden Pipe","16mm","pcs"],["Gloves, Pipe & Rubber Band","Green Gloves","Full","pcs"],["Gloves, Pipe & Rubber Band","Hairnet","normal","pkt"],["Gloves, Pipe & Rubber Band","Plastic gloves","","pcs"],["Gloves, Pipe & Rubber Band","Red Rubber Gloves","Full","pcs"],["Gloves, Pipe & Rubber Band","Red Rubber Gloves","Half","pcs"],["Gloves, Pipe & Rubber Band","Rubber Band","0","kg"],["Gloves, Pipe & Rubber Band","Rubber Band","1","kg"],["Gloves, Pipe & Rubber Band","Rubber Band","2","kg"],["Mopset/Pocha Mop","Mop","8T W (300g)","pcs"],["Mopset/Pocha Mop","Mop","10T W (400g)","pcs"],["Mopset/Pocha Mop","Mop","12T","pcs"],["Mopset/Pocha Mop","Mop","Asma S","pcs"],["Mopset/Pocha Mop","Mop","Plastic 10T","pcs"],["Mopset/Pocha Mop","Mop","Shiristhi","pcs"],["Mopset/Pocha Mop","Mop","Steel Golo (400gm)","pcs"],["Mopset/Pocha Mop","Mop","Stock Shine S","pcs"],["Mopset/Pocha Mop","Mop","Super Shiristhi","pcs"],["Mopset/Pocha Mop","Mop New","New 10","pcs"],["Mopset/Pocha Mop","Mop New","New 10\"","pcs"],["Mopset/Pocha Mop","Mop New","New 12","pcs"],["Mopset/Pocha Mop","Mop New","New 12\"","pcs"],["Mopset/Pocha Mop","Wiper","Normal","pcs"],["Kitchen Items & Others","Cloth clip","",""],["Kitchen Items & Others","Dustpan","Big","pcs"],["Kitchen Items & Others","Kitchen Appron","","pcs"],["Kitchen Items & Others","Toilet Brush (Double)","","pcs"],["Kitchen Items & Others","Toilet Brush (sigle)","","pcs"],["LPG Gas","LPG gas","14.5kg","Nos"],["LPG Gas","LPG gas cylinder","","Nos"],["Jute Dori","Jute Dori","Gundri","kg"],["Jute Dori","Jute Dori","Ping","kg"],["Jhadu","Jhadu","L","pcs"],["Jhadu","Jhadu","M","pcs"],["Jhadu","Jhadu","S","pcs"],["Other Items","Dhoja pataka","",""],["Other Items","Green Net","3*50M","Nos"],["Other Items","Plastic chtai (Gundri Jhola)","6*8","Nos"],["Other Items","Plastic chtai (Gundri)","6*8","Nos"],["Other Items","Shoe polish (Bee & flower)","","Pkt"],["Other Items","Shoe polish (Chery)","",""]];
+try{if(!localStorage.getItem('kamal_csv_aca53c')){
+ localStorage.setItem('kamal_before_csv',JSON.stringify(items));
+ // the Green Bag size was renamed from Standard to Large in this update
+ items.forEach(x=>{if(x.name==='Grabage- Green Bag [Home Bin]'&&x.size==='Standard')x.size='Large'});
+ const key=a=>a.map(v=>String(v||'').trim().toLowerCase()).join('|'),old=new Map();
+ items.forEach(x=>{const k=key([x.category,x.name,x.size,x.unit]);if(!old.has(k))old.set(k,[]);old.get(k).push(x)});
+ // second pass match for items that moved to another category
+ const exact=new Set(CSV_ROWS.map(key)),moved=new Map();items.forEach(x=>{if(!exact.has(key([x.category,x.name,x.size,x.unit])))moved.set(key([x.name,x.size]),x)});
+ const take=(n,z)=>{const k=key([n,z]),x=moved.get(k);moved.delete(k);return x};
+ items=CSV_ROWS.map(([category,name,size,unit],i)=>{const m=old.get(key([category,name,size,unit]))?.shift()||take(name,size);return m?{...m,category,name,size,unit}:{id:'c'+i,category,name,size,unit,supplier:'',book:null,physical:null,remarks:'',rate:null,transport:null,other:null,created:new Date().toISOString()}});
+ if(persist())localStorage.setItem('kamal_csv_aca53c','1');
+}}catch(e){}
+let fixed=false;items.forEach(x=>{const n=x.name.replace(/सटतो/g,'सस्तो');if(n!==x.name){x.name=n;fixed=true}});if(fixed)persist();
+{const b=document.createElement('button');b.type='button';b.className='light bulkbtn';b.textContent='＋ Bulk add';b.onclick=openBulk;$('items').querySelector('.toolbar>.primary').after(b);
+const bar=b.parentElement;for(const [text,cls,fn] of [['⠿ Arrange','light arrange',startArrange],['Save order','primary saveorder',saveArrange],['Cancel','light cancelorder',endArrange]]){const n=document.createElement('button');n.type='button';n.className=cls;n.textContent=text;n.onclick=fn;bar.querySelector('.fpanel').before(n)}}
+render();
+{const bar=$('items').querySelector('.toolbar');
+for(const [text,cls,fn,id] of [['☑ Select','light selbtn',()=>setSelecting(true)],['Edit 0 selected','primary selonly',openBulkEdit,'selEdit'],['Select all shown','light selonly',()=>{document.querySelectorAll('#itemBody input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()});updateSel()}],['Delete selected','light selonly',()=>{if(!selected.size){alert('Tick the items to delete first.');return}bulkDelete();updateSel()}],['Done','light selonly',()=>setSelecting(false)],['','light dupbtn',showDups,'dupBtn']]){const n=document.createElement('button');n.type='button';n.className=cls;n.textContent=text;n.onclick=fn;if(id)n.id=id;bar.querySelector('.fpanel').before(n)}
+$('itemTable').addEventListener('change',()=>setTimeout(updateSel));
+const draw=render;render=function(){draw();updateDupBtn();updateSel()};updateDupBtn();
+if(extras(items))showDups();}
+{const n=document.createElement('button');n.type='button';n.className='light previewbtn';n.textContent='👁 Print preview';n.onclick=openPreview;$('items').querySelector('.toolbar>.fpanel').before(n)}
+{const before=render;render=function(){before();renderSales()};renderSales()}
+{const home=$('home'),d=document.createElement('div');d.className='panel';d.innerHTML='<button class="primary" type="button" onclick="openCount()">Enter stock quantities</button>';const card=$('mValue').closest('.card');card.parentElement.after(d);
+$('npLine').innerHTML='<option value="">Type my own</option>'+PL.filter(l=>l[3]!==null).map(l=>`<option value="${l[0]}">${l[0]}. ${esc(l[1])} – ${l[3]}</option>`).join('');
+const before=render;render=function(){syncPrices();before();drawStockValue()};
+const drawCosts=renderCosts;renderCosts=function(){drawCosts();drawStockValue()};
+try{if(!localStorage.getItem('kamal_prices_v1')){importPriceList();localStorage.setItem('kamal_prices_v1','1')}}catch(e){importPriceList()}
+if(!localStorage.getItem('kamal_prices_aca53c_alt')){importSupplierRates();localStorage.setItem('kamal_prices_aca53c_alt','1')}
+const d2=render;render=function(){d2();drawInventoryRates()};try{if(!localStorage.getItem('kamal_supfix_v1')){clearImportedSuppliers();localStorage.setItem('kamal_supfix_v1','1')}}catch(e){}
+const d3=render;render=function(){d3();priceLinks()};
+for(const n of ['renderItems','renderCosts']){const f=window[n];window[n]=function(){f();if(n==='renderCosts')drawStockValue();priceLinks()}}
+loadSupplierRates();
+render();}
+initCloudSettings();
+</script>
+</body></html>
