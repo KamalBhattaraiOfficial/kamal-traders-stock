@@ -1,77 +1,99 @@
-# Kamal Traders Stock Register — GitHub Cloud Edition
+# Kamal Traders Stock Register
 
-This project preserves the existing Stock Register interface and adds optional GitHub-backed cloud storage through a Cloudflare Worker.
+The existing stock register now uses a Cloudflare Worker and D1 for protected, shared online inventory. The Worker serves the website and API from one origin, so the browser does not need a Worker URL, admin key, or manual sync control.
 
-## What is included
+## Architecture and data safety
 
-- `index.html` — existing stock register with cloud connection controls in Settings.
-- `data/stock-data.json` — initial data imported from the supplied `kamal-traders-stock-backup.json` (307 item records and the supplied category order).
-- `workers/worker.js` — secure API proxy. The GitHub token is stored only as a Cloudflare Worker secret.
+- `index.html` contains the existing application interface, but no embedded inventory seed data.
+- `workers/worker.js` handles login, secure sessions, state reads/writes, and the one-time import.
+- `workers/migrations/0001_init.sql` creates the D1 inventory, session, and login-attempt tables.
+- `data/stock-data.json` remains the old GitHub backup/source and is excluded from Worker assets by `.assetsignore`.
+- The import script reads the latest GitHub inventory and requires at least 308 uniquely identified items. It only inserts into an empty D1 database; it cannot overwrite an existing import.
+- Each save uses a D1 revision compare-and-swap. A stale browser receives a conflict rather than silently replacing another device's changes. Offline changes remain in the browser and are available as a recovery download.
+- The app uses `localStorage` as a cache, not as the authority for initial sign-in. Cloud state is loaded first. Pending local edits can be replayed only when their recorded cloud revision still matches.
+- No customer, sales, or transaction ledger existed in the inspected application/data model; this conversion preserves the inventory data model rather than inventing additional records.
 
-Purchase costs can be edited from each row's Actions menu. Settings includes an editable purchase-rate table for every inventory item.
-The Sales Rates table shows one column per quantity tier. Choose **All items · Hide profit** to hide profit/loss figures without hiding prices; changing rates preserves the previous rates in the item's history.
-New items can be entered with optional, multiple quantity-based sale rates in the Add Item form.
+## Before deploying
 
-The app continues to use browser local storage as a fallback. When connected, saved inventory edits are automatically synchronized after a 1.2-second debounce. Writes are serialized; edits made during an active save are sent afterward. Temporary network/server failures receive up to three retries with increasing delays. Settings reports pending, saving, synced, and failed states, and the browser warns before leaving with unsynchronized changes.
+1. Use a new, strong application password of at least 16 characters. The password previously shared in chat should not be reused.
+2. Do not publish the old GitHub Pages site as the protected app. GitHub Pages and the old JSON Worker are separate from this deployment.
+3. If the GitHub repository is public, its current JSON backup may still be publicly readable. After the D1 import is verified, make the repository private (if available) and disable the old GitHub Pages site. Keep a safe backup before changing repository visibility.
+4. The Worker will be hosted at its Cloudflare `workers.dev` URL. Users should open that URL, not the old Pages address.
 
-## 1. Create the GitHub repository
+## Create and configure D1
 
-1. Create a repository, preferably **Private**, e.g. `kamal-traders-stock`.
-2. Upload `index.html` to the repository root.
-3. Upload `data/stock-data.json` to the `data` folder.
-4. Enable GitHub Pages: **Settings → Pages → Deploy from a branch → main → /(root)**.
-5. Wait for the Pages URL to become available.
+From the project directory, create the database:
 
-## 2. Create a GitHub fine-grained token
+```powershell
+npx wrangler d1 create kamal-traders-stock-data
+```
 
-Create a fine-grained personal access token at GitHub → Settings → Developer settings → Personal access tokens.
+Copy the returned database ID into `database_id` in `wrangler.toml`, replacing `REPLACE_WITH_D1_DATABASE_ID`. Keep the binding name `STOCK_DB`.
 
-- Repository access: only the repository you created.
-- Repository permissions: **Contents: Read and write**.
-- No token is needed in the website code.
+Apply the initial schema:
 
-Copy the token for the Cloudflare setup only. Do not put it in `index.html`, a public repository, screenshots, or chat.
+```powershell
+npx wrangler d1 migrations apply kamal-traders-stock-data --remote
+```
 
-## 3. Deploy the Cloudflare Worker
+## Configure credentials and deploy
 
-1. Open the existing `kamal-traders-stock` Worker in the Cloudflare dashboard.
-2. Replace its code with the updated `workers/worker.js`.
-3. Add or verify Worker variables:
-   - `GITHUB_OWNER` = your GitHub username or organization
-   - `GITHUB_REPO` = your repository name
-   - `GITHUB_BRANCH` = `main`
-   - `DATA_PATH` = `data/stock-data.json`
-4. Add Worker secrets:
-   - `GITHUB_TOKEN` = the fine-grained GitHub token
-   - `ADMIN_KEY` = a long random password you create (at least 32 random characters recommended)
-5. Deploy the Worker and retain its existing `https://....workers.dev` URL. If using Wrangler from the repository root, run `npx wrangler deploy`; `wrangler.toml` targets the configured `kamal-traders-stock` Worker and repository. Deploy this Worker before publishing the updated website: writes now require the website to send the GitHub file SHA returned by a cloud load. Keep the existing `GITHUB_TOKEN` and `ADMIN_KEY` secrets configured in Cloudflare.
+The username is configured as `AUTH_USERNAME = "kamal"` in `wrangler.toml`. The password itself is never put in the frontend or repository.
 
-## 4. Connect the website
+Generate a PBKDF2-SHA256 hash locally. The script prompts without echoing the password and prints only its hash:
 
-1. Open the deployed GitHub Pages website.
-2. Open **Settings** in the Stock Register.
-3. Enter the Worker URL and the same `ADMIN_KEY`.
-4. Click **Connect / Load cloud data**. This only downloads cloud data; it does not publish local storage.
-5. The supplied 307-item backup is already present in `data/stock-data.json`; the connection should load it.
-6. The admin key is stored in the current browser session only. Re-enter it after the session ends.
+```powershell
+python scripts\hash-password.py
+```
 
-## 5. First-time publish / recovery
+Set the returned hash as a Cloudflare secret:
 
-- **Publish local data to GitHub** replaces the cloud file with the current browser data after confirmation. Use only when intentionally initializing or restoring cloud data.
-- **Sync now** immediately flushes pending changes; when not connected, it loads the cloud file instead of uploading local storage.
-- Normal edits are synchronized automatically when cloud connection is active.
+```powershell
+npx wrangler secret put AUTH_PASSWORD_HASH
+```
 
-## Important limitations and safeguards
+Paste the hash at Wrangler's secure prompt. Also set a fresh, random, temporary migration key as a secret:
 
-- GitHub Contents API writes create commits; this is not a transactional database.
-- The Worker checks the GitHub file SHA against the version the browser loaded. Concurrent edits from another browser cause a visible conflict instead of silently overwriting newer cloud data; reload cloud data before continuing.
-- If an automatic save fails, the local data remains available and the pending status remains visible. Resolve the error and use **Sync now** to retry.
-- GitHub API rate limits and repository commit history apply.
-- Keep the repository private if inventory/pricing data is confidential. GitHub Pages content is public even when its source repository is private on eligible plans; the website itself should not expose secrets.
-- The Worker currently allows public reads and requires `ADMIN_KEY` for writes. If item data should not be publicly readable, add read authentication before using it with confidential records.
-- The admin key is a shared access key, not a full multi-user identity system. For multiple staff accounts, audit trails, or frequent concurrent transactions, use Supabase or Cloudflare D1 instead.
+```powershell
+npx wrangler secret put MIGRATION_KEY
+```
 
-## Local preview
+Deploy the Worker and its static assets:
 
-Open `index.html` in a browser for local-only use. To deploy an updated site, publish the updated `index.html` to the GitHub Pages branch and wait for the Pages deployment to finish. To update the API, paste `workers/worker.js` into the Cloudflare Worker editor and deploy; retain the existing secrets and verify the variables above. Then enter the Worker URL and admin key in Settings and connect to load the cloud data.
-# kamal-traders-stock
+```powershell
+npx wrangler deploy
+```
+
+The `.assetsignore` allowlist includes only `index.html`. The Worker source, SQL migrations, scripts, Git metadata, and old JSON inventory are not published as website assets.
+
+## Import the live inventory once
+
+Set the deployed Worker URL and the same temporary migration key in the current PowerShell session (do not save the key in a file):
+
+```powershell
+$env:STOCK_APP_URL = "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev"
+$env:MIGRATION_KEY = "the-temporary-migration-key-you-configured"
+node scripts\migrate-stock-data.mjs
+```
+
+The script fetches the latest `data/stock-data.json` from the existing GitHub repository, validates item IDs and the 308-item minimum, then asks the Worker to initialize D1. A successful response prints the item, category, supplier-rate, and revision totals. If the database is already initialized, the Worker returns a conflict and leaves all stored data unchanged.
+
+After confirming the import and signing in successfully, remove the temporary migration secret:
+
+```powershell
+npx wrangler secret delete MIGRATION_KEY
+Remove-Item Env:\MIGRATION_KEY
+Remove-Item Env:\STOCK_APP_URL
+```
+
+Then open the Worker URL and sign in with username `kamal` and the new password. Do not use **Publish local data** or any old Pages/Worker workflow; the new app loads D1 after authentication and synchronizes edits automatically.
+
+## Development checks
+
+Run the Worker API tests:
+
+```powershell
+node --test workers\worker.test.mjs
+```
+
+The app is intentionally cloud-first. Opening `index.html` directly from disk does not provide an authenticated inventory service; use the deployed Worker URL.

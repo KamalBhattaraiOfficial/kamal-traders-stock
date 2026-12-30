@@ -165,9 +165,39 @@ tr.plgroup td{background:#f0f6ff;font-weight:600;color:#0066cc}
 @media print{.plink{display:none!important}}
 .pop .cq{flex-direction:row;align-items:center;justify-content:space-between;border-bottom:1px solid #e8e8ed;padding:6px 0;margin:0}.pop .cq[hidden]{display:none}.pop .cq input{width:96px;flex:none}.cq small{display:block;color:#6e6e73}
 .cqbar{position:sticky;bottom:-18px;background:#fff;padding:10px 0}
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top left,#e8edff,transparent 45%),#f5f7fb}
+.auth-card{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:32px;box-shadow:0 20px 60px #17203314}
+.auth-brand{font-size:13px;font-weight:800;letter-spacing:.14em;color:#315efb}.auth-card h1{font-size:25px;margin:6px 0}.auth-card h2{margin:28px 0 6px}.auth-card p{color:var(--muted)}
+.auth-card form{display:grid;gap:14px;margin-top:20px}.auth-card label{display:grid;gap:6px;font-size:13px;font-weight:650}.auth-card input{width:100%;padding:12px}
+.auth-card button{width:100%;min-height:46px}.auth-error{min-height:20px;color:var(--red)!important;margin:8px 0}
+body:not(.authenticated)>nav,body:not(.authenticated)>main,body:not(.authenticated)>#syncConflictBanner,body:not(.authenticated)>.modalback,body:not(.authenticated)>dialog,body:not(.authenticated)>#pvBar,body:not(.authenticated)>#sheets{display:none!important}
+body.authenticated>#loginScreen{display:none!important}
+.nav-account{display:flex;align-items:center;gap:10px;margin-left:auto;white-space:nowrap}.nav-account #syncStatus{font-size:12px;color:var(--green)}.nav-account #accountName{font-size:12px;color:var(--muted)}
+#syncConflictBanner{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#fff3d6;color:#805700}
+#syncConflictBanner[hidden]{display:none}
+@media(max-width:700px){.auth-card{padding:24px}.nav-account{margin-left:0}.nav-account #accountName{display:none}}
 </style>
 </head>
 <body>
+<section id="loginScreen" class="auth-screen">
+ <div class="auth-card">
+  <div class="auth-brand">KAMAL TRADERS</div>
+  <h1>Inventory Management System</h1>
+  <h2>Welcome back</h2>
+  <p>Sign in to access the shared stock register.</p>
+  <form id="loginForm">
+   <label>Username<input id="loginUsername" name="username" autocomplete="username" required></label>
+   <label>Password<input id="loginPassword" name="password" type="password" autocomplete="current-password" required></label>
+   <button id="loginButton" class="primary" type="submit">Sign in</button>
+  </form>
+  <p id="loginMessage" class="auth-error" role="status" aria-live="polite"></p>
+  <div id="offlineConflictActions" hidden>
+   <p>Unsaved changes were found on this device, but cloud data has since changed. They were kept as a local recovery copy. Download that copy before continuing with cloud data.</p>
+   <button id="downloadOfflineButton" class="light" type="button">Download offline backup</button>
+   <button id="useCloudButton" class="primary" type="button">Continue with cloud data</button>
+  </div>
+ </div>
+</section>
 <nav class="no-print">
  <button class="active" data-page="home" onclick="showPage('home',this)">⌂ Dashboard</button>
  <button data-page="items" onclick="showPage('items',this)">▤ Item List</button>
@@ -176,7 +206,9 @@ tr.plgroup td{background:#f0f6ff;font-weight:600;color:#0066cc}
  <button data-page="settings" onclick="showPage('settings',this)">⚙ Settings</button>
  <button class="light navprint" onclick="openPreview()">Print preview</button>
  <select id="perSheet" aria-label="Pages per sheet" onchange="try{localStorage.setItem('kamal_per_sheet',this.value)}catch(e){}"><option value="2">2 pages per sheet</option><option value="4">4 pages per sheet (small text)</option></select>
+ <div class="nav-account"><span id="syncStatus" role="status">Connecting…</span><span id="accountName"></span><button id="logoutButton" class="light" type="button">Sign out</button></div>
 </nav>
+<div id="syncConflictBanner" hidden><span>Cloud changed on another device. Local edits are preserved; resolve the conflict before more saves.</span><button id="downloadConflictButton" class="light" type="button">Download local backup</button><button id="reloadCloudButton" class="primary" type="button">Load cloud version</button></div>
 <main>
 <section id="home" class="page active">
  <div class="pagehead"><div><h1>Dashboard</h1><div class="sub">Overview of your inventory and purchase costs</div></div><button class="primary no-print" onclick="openItem()">＋ Add New Item</button></div>
@@ -234,28 +266,13 @@ tr.plgroup td{background:#f0f6ff;font-weight:600;color:#0066cc}
 </section>
 <section id="settings" class="page">
  <div class="panel"><h3>Purchase rates for all inventory products</h3><p class="sub">Every item in the register appears here, including products not present in the imported supplier price list. Use Edit costs to update its purchase rate, transport, other cost, or supplier.</p><input id="inventoryRateSearch" placeholder="Search any product, category or supplier..." oninput="drawInventoryRates()" style="width:100%;margin-bottom:8px"><div class="tablewrap" style="max-height:60vh"><table id="inventoryRateTable"><thead><tr><th>Product</th><th>Category</th><th>Supplier</th><th>Unit</th><th>Purchase rate</th><th>Transport</th><th>Other</th><th>Total landed</th><th>Action</th></tr></thead><tbody id="inventoryRateBody"></tbody></table></div></div>
- <div class="panel no-print" style="margin:0 0 16px">
-  <h3>Cloud storage · GitHub</h3>
-  <p class="sub">Connect this register to a secure Cloudflare Worker. Your stock data will be stored in a JSON file in your private GitHub repository. Local browser storage remains as a fallback.</p>
-  <div class="formgrid" style="margin-top:12px">
-   <div class="field"><label for="cloudEndpoint">Cloudflare Worker URL</label><input id="cloudEndpoint" type="url" placeholder="https://your-worker.workers.dev"></div>
-   <div class="field"><label for="cloudKey">Admin access key</label><input id="cloudKey" type="password" autocomplete="off" placeholder="Worker ADMIN_KEY"></div>
-  </div>
-  <div class="savebar">
-   <span class="muted" id="cloudStatus" role="status">Not connected · Local storage active</span>
-   <button class="light" type="button" onclick="cloudConnect()">Connect / Load cloud data</button>
-   <button class="primary" type="button" onclick="cloudPublish()">Publish local data to GitHub</button>
-   <button class="light" type="button" onclick="cloudSyncNow()">Sync now</button>
-  </div>
-  <p class="sub" style="margin:10px 0 0;font-size:12px">Do not share your admin key. The key is kept in this browser's session only. GitHub credentials stay in Cloudflare Worker secrets and are never sent to the browser.</p>
- </div>
 <div class="pagehead"><div><h1>Settings</h1><div class="sub">Category names and display order</div></div><button class="primary no-print" onclick="addCat()">＋ Add Category</button></div>
  <div class="tablewrap"><table class="cattable"><thead><tr><th>Drag</th><th>Category</th><th>Order</th><th>Action</th></tr></thead><tbody id="catBody"></tbody></table></div>
  <div class="savebar"><span class="muted" id="catStatus" role="status"></span><button class="light" onclick="discardCats()">Discard changes</button><button class="primary" onclick="saveCats()">Save changes</button></div>
  <div class="panel" style="margin-top:15px"><h3>Rename in bulk</h3><p class="sub">Find a word or name, untick anything to leave as it is, then rename.</p>
   <div class="rnform"><input id="rnFind" placeholder="Find word or name"><input id="rnTo" placeholder="Replace with"><select id="rnField" aria-label="Look in"><option value="name">Item name</option><option value="size">Size</option><option value="supplier">Supplier</option><option value="unit">Unit</option><option value="remarks">Remarks</option></select><label><input type="checkbox" id="rnCase"> Match capitals</label><button class="light" onclick="findRename()">Preview matches</button></div><div id="rnList"></div></div>
  <div class="panel" style="margin-top:15px"><h3>Backup and restore</h3><p><button class="light" type="button" onclick="resetOrder()">Reset item order to default</button></p><p><button class="light" type="button" onclick="undoCsv()">Restore list from before the CSV update</button></p><p class="sub">A backup file holds your items and category order.</p>
-  <button class="light" onclick="exportBackup()">Backup</button> <button class="light" onclick="$('restoreFile').click()">Restore</button>
+  <button class="light" onclick="exportBackup()">Backup</button> <button class="light" id="downloadRecoverySettings" type="button" hidden>Download protected local changes</button> <button class="light" onclick="$('restoreFile').click()">Restore</button>
   <input id="restoreFile" type="file" accept="application/json" hidden onchange="restoreBackup(event)"></div>
 </section>
 </main>
@@ -305,303 +322,6 @@ tr.plgroup td{background:#f0f6ff;font-weight:600;color:#0066cc}
  <div class="baActions cqbar"><button class="light" type="button" onclick="$('countDlg').close()">Cancel</button><button class="primary" type="button" onclick="saveCount()">Save quantities</button></div></dialog>
 <div id="pvBar"><b id="pvInfo"></b><select id="pvLayout" aria-label="Pages per sheet" onchange="$('perSheet').value=this.value;$('perSheet').onchange();drawPreview()"><option value="2">2 pages per sheet</option><option value="4">4 pages per sheet</option></select><button class="primary" type="button" onclick="window.print()">Print / Save PDF</button><button class="light" type="button" onclick="closePreview()">Close</button></div>
 <script>
-const RAW = `Plastic Bag|ST Bag (Tulsi Jhola) - रातो झोला|1/2 kg|kg
-Plastic Bag|ST Bag (Tulsi Jhola) - ST bag|1 kg|kg
-Plastic Bag|ST Bag (Tulsi Jhola) - ST bag|2 kg|kg
-Plastic Bag|ST Bag (Tulsi Jhola) - ST bag|3 kg|kg
-Plastic Bag|ST Bag (Tulsi Jhola) - ST bag|5 kg|kg
-Plastic Bag|TPT Hariyo Bag|30kg (21*35)|kg
-Plastic Bag|Gaida Chap Bag|1kg|kg
-Plastic Bag|Gaida Chap Bag|2kg|kg
-Plastic Bag|Gaida Chap Bag|3kg|kg
-Plastic Bag|Gaida Chap Bag|5kg|kg
-Plastic Bag|Kanxi LD Bag|1kg|kg
-Plastic Bag|Kanxi LD Bag|2kg|kg
-Plastic Bag|Kanxi LD Bag|3kg|kg
-Plastic Bag|Kanxi LD Bag|5kg|kg
-Plastic Bag|Fresh Bag (LD झोला) - LD झोला|1/2 kg|kg
-Plastic Bag|Fresh Bag (LD झोला) - LD bag|1 kg|kg
-Plastic Bag|Fresh Bag (LD झोला) - LD bag|2 kg|kg
-Plastic Bag|Fresh Bag (LD झोला) - LD bag|3 kg|kg
-Plastic Bag|Fresh Bag (LD झोला) - LD bag|5 kg|kg
-Plastic Bag|Fresh Bag (LD झोला) - LD bag|10kg|kg
-Plastic Bag|Fresh Bag (LD झोला) - LD bag|15kg|kg
-Plastic Bag|Normal Bag (नोर्मल) - Normal झोला|1/2 kg|kg
-Plastic Bag|Normal Bag (नोर्मल) - Normal|1 kg|kg
-Plastic Bag|Normal Bag (नोर्मल) - Normal|2 kg|kg
-Plastic Bag|Normal Bag (नोर्मल) - Normal|3 kg|kg
-Plastic Bag|Normal Bag (नोर्मल) - Normal|5 kg|kg
-Plastic Bag|HM Bag (ननलो झोला) - HM bag|1/2 kg|kg
-Plastic Bag|HM Bag (ननलो झोला) - HM bag|1 kg|kg
-Plastic Bag|HM Bag (ननलो झोला) - HM bag|2 kg|kg
-Plastic Bag|HM Bag (ननलो झोला) - HM bag|3 kg|kg
-Plastic Bag|HM Bag (ननलो झोला) - HM bag|5 kg|kg
-Plastic Bag|HM Bag (ननलो झोला) - HM bag|8kg|kg
-Plastic Bag|HM Bag (ननलो झोला) - HM bag|10kg|kg
-Plastic Bag|Ld Jhola Kalika|1 kg|kg
-Plastic Bag|Ld Jhola Kalika|2 kg|kg
-Plastic Bag|Ld Jhola Kalika|3 kg|kg
-Plastic Bag|Ld Jhola Kalika|5 kg|kg
-Plastic Bag|Ld Jhola Kalika|8 kg|kg
-Plastic Bag|Ld Jhola Kalika|10 kg|kg
-Plastic Bag|हात्तीछाप झोला (Hatichap)|1 kg|kg
-Plastic Bag|हात्तीछाप झोला (Hatichap)|2 kg|kg
-Plastic Bag|हात्तीछाप झोला (Hatichap)|3 kg|kg
-Plastic Bag|हात्तीछाप झोला (Hatichap)|5 kg|kg
-Packing Plastic|Ld Packing|3x4|inch
-Packing Plastic|Ld Packing|4x5|inch
-Packing Plastic|Ld Packing|5x7|inch
-Packing Plastic|Ld Packing|6x8|inch
-Packing Plastic|Ld Packing|7x10|inch
-Packing Plastic|Ld Packing|9x12|inch
-Packing Plastic|Ld Packing|10x14|inch
-Packing Plastic|Ld Packing|12*18|inch
-Packing Plastic|Ld Packing|18*30|inch
-Packing Plastic|Bopp Packing [fancy packing]|S|kg
-Packing Plastic|Bopp Packing [fancy packing]|M|kg
-Packing Plastic|Bopp Packing [fancy packing]|L|kg
-Packing Plastic|Clean Film Wrapping|S|pcs
-Packing Plastic|Clean Film Wrapping|L|pcs
-Packing Plastic|PP packing|All Sizes (8*10)|kg
-Packing Plastic|Agro Tree/plant Pouch (Biruwa)|All Sizes|kg
-Plastic Roll & Bora|ओढने प्लास्टिक सादा|200 gsm|kg
-Plastic Roll & Bora|ओढने प्लास्टिक Mix TPt|200 gsm|kg
-Plastic Roll & Bora|ओढने प्लास्टिक फ्रेस|200 gsm|kg
-Plastic Roll & Bora|ओढने प्लास्टिक फ्रेस|500 gsm|kg
-Plastic Roll & Bora|Grabage- Black Bag [नगरपालिका]|Standard|kg
-Plastic Roll & Bora|Grabage- Green Bag [Home Bin]|Standard|kg
-Plastic Roll & Bora|Grabage Bag Tearable Roll|Small|pcs
-Plastic Roll & Bora|Grabage Bag Tearable Roll|Large|pcs
-Plastic Roll & Bora|White Roll Meter Sheet|3 ft|roll/kg
-Plastic Roll & Bora|White Roll Meter Sheet|4 ft|roll/kg
-Plastic Roll & Bora|Black Roll Sheet|3 ft|roll/kg
-Plastic Roll & Bora|Black Roll Sheet|4 ft|roll/kg
-Plastic Roll & Bora|Mulching Roll|Standard|kg
-Plastic Roll & Bora|Dhalan Plastic|Standard|kg
-Plastic Roll & Bora|PP Woven Fabrics (Bora) - Dana Bora|Standard|pcs
-Plastic Roll & Bora|PP Woven Fabrics (Bora) - Fancy Bora|Standard|pcs
-Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|8*10 (vvs)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|9*12(vs)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|10*14(s)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|12*16(m)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|14*18(l)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|16*20(xl)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - राम्रो Fiber Bag|18*22(xxl)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|8*10 (vvs)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|9*12(vs)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|10*14(s)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|12*16(m)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|14*18(l)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|16*20(xl)|kg
-Shopping/Fancy Bag & Jebra|Fiber Bag - सस्तो Fiber Bag|18*22(xxl)|kg
-Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Tiffin Bag|pcs
-Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 1|pcs
-Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 2|pcs
-Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 3|pcs
-Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 4|pcs
-Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 5|pcs
-Shopping/Fancy Bag & Jebra|जेब्रा Panda Bag|Size 6|pcs
-Shopping/Fancy Bag & Jebra|सादा फिता वाला जेब्रा|Size 7|pcs
-Shopping/Fancy Bag & Jebra|सादा फिता वाला जेब्रा|Size 8|pcs
-Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 1|pcs
-Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 2|pcs
-Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 3|pcs
-Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 4|pcs
-Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 5|pcs
-Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 6|pcs
-Shopping/Fancy Bag & Jebra|राम्रो फिता वाला जेब्रा|Size 7|pcs
-Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|8*10 (vvs)|pcs
-Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|9*12(vs)|pcs
-Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|10*14(s)|pcs
-Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|12*16(m)|pcs
-Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|14*18(l)|pcs
-Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|16*20(xl)|pcs
-Shopping/Fancy Bag & Jebra|D-cut Fresh Plastic shopping bag|18*22(xxl)|pcs
-Rain Coat & Bike Cover|Shalimar RainCoat|Junior|pcs
-Rain Coat & Bike Cover|Shalimar RainCoat|Single|pcs
-Rain Coat & Bike Cover|Shalimar RainCoat|Full Set|pcs
-Rain Coat & Bike Cover|Tandon|Single|pcs
-Rain Coat & Bike Cover|Tandon (Eco paulin)|Full Set|pcs
-Rain Coat & Bike Cover|Sarathi|Single|pcs
-Rain Coat & Bike Cover|Sarathi|Full Set|pcs
-Rain Coat & Bike Cover|SuperMan Raincoat|Single|pcs
-Rain Coat & Bike Cover|Silpaulin|Single|pcs
-Rain Coat & Bike Cover|Bike Cover - Shalimar Bike Cover|Standard|pcs
-Tripal|ITPPL Check Pal|6*9|sq.ft
-Tripal|ITPPL Check Pal|9*12|sq.ft
-Tripal|ITPPL Check Pal|12*15|sq.ft
-Tripal|ITPPL Check Pal|15*18|sq.ft
-Tripal|ITPPL Check Pal|18*24|sq.ft
-Tripal|Shalimar Nepali - ITPPL Nepali Tripal|6*9|sq.ft
-Tripal|Shalimar Nepali - ITPPL Nepali Tripal|9*12|sq.ft
-Tripal|Shalimar Nepali - ITPPL Nepali Tripal|12*15|sq.ft
-Tripal|Shalimar Nepali - ITPPL Nepali Tripal|15*18|sq.ft
-Tripal|Shalimar Nepali - ITPPL Nepali Tripal|18*24|sq.ft
-Tripal|Shalimar Nepali - ITPPL Nepali Tripal|18*30|sq.ft
-Tripal|Shalimar Nepali - ITPPL Nepali Tripal (Black)|18*30|sq.ft
-Tripal|Indian Orange/Blue Tripal - Rupam Tripal|6*9|sq.ft
-Tripal|Indian Orange/Blue Tripal - Rupam Tripal|9*12|sq.ft
-Tripal|Indian Orange/Blue Tripal - Rupam Tripal|12*15|sq.ft
-Tripal|Indian Orange/Blue Tripal - Rupam Tripal|12*18|sq.ft
-Tripal|Indian Orange/Blue Tripal - Rupam Tripal|15*18|sq.ft
-Tripal|Indian Orange/Blue Tripal - Rupam Tripal|18*24|sq.ft
-Tripal|Indian Orange/Blue Tripal - Rupam Tripal|18*30|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|9*12|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|9*12|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|12*15|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|12*15|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|15*18|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|15*18|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|18*24|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|18*24|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (Blue)|18*30|sq.ft
-Tripal|Tunnel Tripal - Sarathi Indian Tunnel (White)|18*30|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|9*12|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|9*12|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|12*15|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|12*15|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|15*18|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|15*18|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|18*24|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|18*24|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|18*30|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|18*30|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|18*36|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|18*36|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (Blue)|20*40 (6*12m)|sq.ft
-Tripal|Tunnel Tripal - Shalimar Indian Tunnel (White)|20*40 (6*12m)|sq.ft
-Tripal|Shalimar Indian Tunnel Cutting (Blue)|10ft|sq.ft
-Tripal|Tunnel Tripal - Silpaulin Indian Tunnel|18*36|sq.ft
-Rope|PP Dori - Nake Dori|Standard|kg
-Rope|PP Dori - Damlo Dori|6 mm|kg
-Rope|PP Dori - Damlo Dori|8 mm|kg
-Rope|PP Dori - Damlo Dori|10 mm|kg
-Rope|PP Dori - Damlo Dori|12 mm|kg
-Rope|PP Dori - Damlo Dori|16 mm|kg
-Rope|PP Dori - Damlo Dori|18 mm|kg
-Rope|Nilon Dori Ramro|4/6 mm|kg
-Rope|Nilon Dori Ramro||kg
-Rope|Nilon Dori Ramro|8 mm|kg
-Rope|Nilon Dori Ramro|10 mm|kg
-Rope|Nilon Dori Ramro|12 mm|kg
-Rope|Nilon Dori Ramro|14 mm|kg
-Rope|Nilon Dori Ramro|16 mm|kg
-Rope|Nilon Dori Ramro|18 mm|kg
-Rope|Other Dori - Ramro Seto Pata Dori|Standard|kg
-Rope|Other Dori - Bike Rope च्याप्लो|Standard|pcs
-Rope|Other Dori - Bike Rope गोलो|Small|pcs
-Rope|Other Dori - Bike Rope गोलो|Big|pcs
-Rope|Sutali Dori - Golo Poka Sutali|Standard|kg
-Rope|Sutali Dori - Gajab Sutali|Standard|kg
-Rope|Sutali Dori - Anda Sutali|Standard|kg
-Rope|Sutali Dori - Mayur Fresh Sutali|Standard|kg
-Rope|Choya|Standard|kg
-Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 6|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 7|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 8|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 9|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 10|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Paper Plate|No. 12|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Duna Tapari with silver plating|No. 7|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Duna Tapari with silver plating|No. 8|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Plate Sadha|Small (सानो)|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Plate Sadha|Large (ठूलो)|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Plate Khande|Small (सानो)|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Plate Khande|Large (ठूलो)|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Plastic Spoon|Standard|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Plastic Forks|Standard|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Plastic Kachaura|Standard|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Tooth Pick|Box|pcs
-Paper/Plastic Products & Spoon/Forks/Toothpick|Plastic Items - Tooth Pick|Packets|pcs
-Aluminium Products|Alu. Container|450 ml - 80 pcs pack|pack
-Aluminium Products|Alu. Container|450 ml - 100 pcs pack|pack
-Aluminium Products|Alu. Container|660 ml - 80 pcs pack|pack
-Aluminium Products|Alu. Container|660 ml - 100 pcs pack|pack
-Aluminium Products|Alu. Foil Or Silver paper/roll|700 gm|roll
-Aluminium Products|Alu. Foil Or Silver paper/roll|1 kg|roll
-Plastic Straw|Straw|Normal|pkt
-Plastic/Paper Glass|Paper Cup|130 ml|pcs
-Plastic/Paper Glass|Paper Cup|180 ml|pcs
-Plastic/Paper Glass|Paper Cup|210 ml|pcs
-Plastic/Paper Glass|Paper Cup|250 ml|pcs
-Plastic/Paper Glass|Plastic Glass|130 ml|pcs
-Plastic/Paper Glass|Plastic Glass|200 ml|pcs
-Plastic/Paper Glass|Plastic Glass|250 ml|pcs
-Plastic/Paper Glass|Plastic Glass|250 ml thick|pcs
-Napkin/Tissue Paper|Napkin Tissue|Small Packet (50 pcs)|packet
-Napkin/Tissue Paper|Napkin Tissue|Large Packet (100 pcs)|packet
-Napkin/Tissue Paper|Popup Tissue Paper - Sumi Popup|144 pcs|packet
-Napkin/Tissue Paper|Popup Tissue Paper - Sumi Popup|250 pcs|packet
-Napkin/Tissue Paper|Popup Tissue Paper - Sumi Popup|25 pcs|packet
-Napkin/Tissue Paper|Popup Tissue Paper - White Rabbit|Standard|packet
-Napkin/Tissue Paper|Toilet Paper - Sumi Toilet Paper(10 *10 =100pcs)|S|packet
-Napkin/Tissue Paper|Toilet Paper - Sumi Toilet Paper(10 *10 =100pcs)|L|packet
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cello Tape|0.5 inch (Sasto)|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cello Tape|0.5 inch (Ramro)|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Glitter Tape|10 pcs pack|pack
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Megha|75 gm|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Renko Tape|22 m|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Renko Tape|30 m|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Renko Tape|42 m|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cartoon Tape|200 gm|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cartoon Tape|800 gm|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Cartoon Tape|900 gm|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Masking Tape|1 inch x 10 m|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Masking Tape|1 inch x 20 m|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|22|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|23|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|24|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|25|pcs
-Cartoon & Other Tape (ABS Supply)|Cartoon Tape - Gorilla Tape|26|pcs
-Cartoon & Other Tape (ABS Supply)|Dhaja Pataka|Standard|pcs
-Cartoon & Other Tape (ABS Supply)|Pvc Tape (कालो Electric Tape)|Large (ठूलो)|pcs
-Cartoon & Other Tape (ABS Supply)|Pvc Tape (कालो Electric Tape)|Small (सानो)|pcs
-Cartoon & Other Tape (ABS Supply)|Mask|Sasto|box
-Cartoon & Other Tape (ABS Supply)|Mask|Box - Sasto (Bacha)|box
-Cartoon & Other Tape (ABS Supply)|Mask|Box - Ramro|packet
-Cartoon & Other Tape (ABS Supply)|Scrioor|1201|pcs
-Cartoon & Other Tape (ABS Supply)|Scrioor|1203|pcs
-Cartoon & Other Tape (ABS Supply)|Scrioor|1204|pcs
-Cartoon & Other Tape (ABS Supply)|Scrioor|1205|pcs
-Gloves, Pipe & Rubber Band|Hairnet|normal|pkt
-Gloves, Pipe & Rubber Band|Garden Pipe|16mm|pcs
-Gloves, Pipe & Rubber Band|Red Rubber Gloves|Half|pcs
-Gloves, Pipe & Rubber Band|Red Rubber Gloves|Full|pcs
-Gloves, Pipe & Rubber Band|Green Gloves|Full|pcs
-Gloves, Pipe & Rubber Band|Rubber Band|Variant 1|kg
-Gloves, Pipe & Rubber Band|Rubber Band|Variant 2|kg
-Gloves, Pipe & Rubber Band|Rubber Band|Variant 3|kg
-Mopset/Pocha Mop|Mop New|New 10"|pcs
-Mopset/Pocha Mop|Mop New|New 12"|pcs
-Mopset/Pocha Mop|Mop|Asma S|pcs
-Mopset/Pocha Mop|Mop|8T W (300g)|pcs
-Mopset/Pocha Mop|Mop|10T W (400g)|pcs
-Mopset/Pocha Mop|Mop|12T|pcs
-Mopset/Pocha Mop|Mop|Plastic 10T|pcs
-Mopset/Pocha Mop|Mop|Steel Golo (400gm)|pcs
-Mopset/Pocha Mop|Mop|Stock Shine S|pcs
-Mopset/Pocha Mop|Mop|Shiristhi|pcs
-Mopset/Pocha Mop|Mop|Super Shiristhi|pcs
-Mopset/Pocha Mop|Wiper|Normal|pcs
-Mopset/Pocha Mop|Dustpan|Big|pcs
-LPG Gas|LPG gas|14.5kg|Nos
-LPG Gas|LPG gas cylinder||Nos
-Jute Dori|Jute Dori|Gundri|kg
-Jute Dori|Jute Dori|Ping|kg
-Jhadu|Jhadu|S|pcs
-Jhadu|Jhadu|M|pcs
-Jhadu|Jhadu|L|pcs
-Other Items|Toilet Brush (sigle)||pcs
-Other Items|Toilet Brush (Double)||pcs
-Other Items|Shoe polish (Bee & flower)||Pkt
-Other Items|Shoe polish (Chery)||
-Other Items|Dhoja pataka||
-Other Items|Alu. Rider|6*8|Pkt
-Other Items|Alu. Rider|7*9|Pkt
-Other Items|Plastic chtai (Gundri)|6*8|Nos
-Other Items|Plastic chtai (Gundri Jhola)|6*8|Nos
-Other Items|Green Net|3*50M|Nos
-Other Items|Cloth clip||`;
 const KEY='kamal_stock_register_v3';
 let items=[], editingId=null, costOnlyId=null, selected=new Set();
 let localMutationRevision=0;
@@ -609,8 +329,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>v===''||v===null||v===undefined?null:Number(v);
 const money=v=>v===null||!Number.isFinite(v)?'—':'Rs. '+v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(saved)){items=saved;return}}catch(e){}items=RAW.split('\n').filter(Boolean).map((line,i)=>{let [category,name,size,unit]=line.split('|');return {id:'seed'+i,category,name,size,unit,book:null,physical:null,remarks:'',rate:null,transport:null,other:null,created:new Date().toISOString(),seed:true}});persist()}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CKEY,JSON.stringify(cats))}catch(e){alert('This browser could not save your changes. Download a backup from Settings.');return false}localMutationRevision++;if(cloudReady)queueCloudSave();return true}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));items=Array.isArray(saved)?saved:[]}catch(e){items=[]}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CKEY,JSON.stringify(cats))}catch(e){alert('This browser could not save your changes. Download a backup from Settings.');return false}localMutationRevision++;if(authReady)queueCloudSave();return true}
 const CKEY='kamal_categories_v1';
 let cats=[],draft=[],removed=[],dirty=false,editRow=null;
 function syncCats(){const n=cats.length;items.forEach(x=>{if(x.category&&!cats.includes(x.category)){const m=cats.find(c=>c.toLowerCase()===x.category.toLowerCase());if(m)x.category=m;else cats.push(x.category)}});if(cats.length!==n)persist()}
@@ -645,7 +365,7 @@ function saveCats(){const names=draft.map(d=>d.name.trim());
  items.forEach(x=>{if(map.has(x.category))x.category=map.get(x.category)});cats=names;
  if(!persist())return;resetDraft();filters.forEach(([id])=>$(id).value='');render();filters.forEach(([id,v])=>$(id).value=v);renderItems();renderCosts();$('catStatus').textContent='Changes saved'}
 function discardCats(){resetDraft();drawCats()}
-addEventListener('beforeunload',e=>{if(dirty||cloudHasUnsyncedChanges()){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(dirty||hasUnsavedChanges()){e.preventDefault();e.returnValue=''}});
 function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(btn)btn.classList.add('active');closeMenus();window.scrollTo(0,0)}
 function totalCost(x){return [x.rate,x.transport,x.other].every(v=>v!==null&&v!==undefined&&v!=='')?Number(x.rate)+Number(x.transport)+Number(x.other):null}
 function render(){syncCats();if(!dirty)resetDraft();renderDashboard();fillFilters();renderItems();renderCosts();drawCats()}
@@ -826,21 +546,7 @@ function saveRates(){
  }});
  if(persist()){$('rateDlg').close();renderSales()}
 }
-// price list from price_rate.pdf: no|particular|unit|purchase|transport|supplier|wholesale
-const B='Bindevasini plastic',D='Daily Polymer',W='Swarnim Polymer',S='Shree plastic',Y='Yogesh Pokhrel',L='LP bag Bhaktapur',H='Bhardwaj Paper',P='Prafect Enterprises',J='J & J Manufacturing',N='NC agro tech',G='Global Traders',E='Everest abrasive',T='Lotus',C='Stc Nepal',I='Inter tech';
-const PL=[[1,'HM Bag 5*9','Kg',177,6.78,B,255],[2,'HM Bag 1-5','Kg',172,6.78,B,265],[3,'LD Bag 5*9','Kg',250,6,D,350],[4,'LD Bag 1-20','Kg',240,6,D,360],[5,'Normal Bag 5*9','Kg',205,6,D,245],[6,'Normal Bag 1-5','Kg',195,6,D,235],[7,'LD Packing 3*4','Kg',260,6,W,355],[8,'LD Packing 4*5','Kg',250,6,W],[9,'LD Packing 5*7','Kg',240,6,W],[10,'LD Packing 6*8-24*36','Kg',235,6,W],[11,'LD Roll Sheet 500 Clear','Kg',215,6,S],[12,'LD Roll Sheet 500 Black','Kg',220,6,S],[13,'TPT Ghoom Fresh 36*52','Kg',215,6,S],[14,'Filler Ghoom sada 36*52','Kg',200,6,S],[15,'Pau Bag 5*9','Kg',220,6,S],[16,'ST Bag 6*12-12*20','Kg',180,6,S],[17,'TPT Jambo Bag','Kg',220,6,S],[18,'HM Piya Jambo Bag (S M)','Kg',220,6,'Piya plastic'],[19,'Jambo Bag (L-2XL)','Kg',225,6,'Piya plastic'],
-...[30,36,40,50,60,70].map((r,i)=>[20+i,'Panda Jhola '+(i+1),'Pis',r,1.2,Y]),[26,'Panda Jhola 7','Pis',105,2,'Manoj Sapkota'],[27,'Full fitta 4','Pis',115,2,Y],[28,'Full fitta 5','Pis',125,2,Y],[29,'Panda Jhola 8 Full fitta','Pis',190,2,'Manoj Sapkota'],...[65,75,85,105,125,145].map((r,i)=>[30+i,'Full fitta jebra ('+r+')','Pis',r,2,L]),
-[37,'Full Fitta Jhola 1','Pis',65,2,'LP bags'],[38,'Full Fitta Jhola 2','Pis',75,2,'LP bags'],[39,'Full Fitta Jhola 3','Pis',85,2,'LP bags'],[40,'Full Fitta Jhola 6','Pis',145,2,'LP bags'],[41,'Full Fitta Jhola 4','Pis',95,2,Y],[42,'Full Fitta Jhola 5','Pis',115,2,Y],[43,'Full Fitta Jhola 7','Pis',125,2,Y],[44,'Tiffin Bag','Pis',40,1,Y],
-[45,'Paper cup 130ml (45pcs)','Roll',38,1,H],[46,'Paper cup 150ml','Roll',42,0,H],[47,'Paper cup 210ml Heavy','Roll',73,0,H],[48,'Paper cup 210ml Light','Roll',48,0,J],[49,'Paper cup 250ml','Roll',82,0,H],[50,'Plastic Cup 140ml','Roll',41,0,P],[51,'Plastic Cup 200ml','Roll',70,0,P],[52,'Plastic Cup 250ml','Roll',65,0,P],[53,'Plastic spoon (90 pcs)','Pkt',48,2,B],[54,'Plastic spoon (80 pcs)','Pkt',45,2,B],[55,'Plastic fork (95 pcs)','Pkt',48,0,B],[56,'Plastic Plate 9" (20 pcs)','Pkt',80,0,P],[57,'Khande Thali (20 pcs)','Pkt',105,0,P],[58,'Sada Thali (20 pcs)','Pkt',105,0,P],[59,'Kachaura (95 pcs)','Pkt',65,1.5,P],[60,'Alu. Foil 700g','Roll',335,0,J],[61,'Alu. Foil 1000g','Roll',650,0,J],[62,'Alu. Container 450ml','Pkt',306,10,J],[63,'Alu. Container 650ml','Pkt',460,15,J],[64,'Paper Plate 6"','Pkt',7,0,H],[65,'Paper Plate 8"','Pkt',11.5,0,H],[67,'Paper Plate 10"','Pkt',15.5,1,H],[68,'Paper Plate 12"','Pkt',21,1,H],[69,'Paper Plate 10" Premium','Pkt',35,1.3,H],[70,'Duna tapari 7"','Pkt',22,2,'Pokhara Paper'],[71,'Duna tapari 8"','Pkt',25,2,'Pokhara Paper'],[72,'Alu. Bag Rider 6*8','Pkt',86.9,3,'Shivans Trade Import'],[73,'Alu. Bag Rider 7*9','Pkt',122.45,3,'Shivans Trade Import'],[74,'Tissue Sumi (Roll 40g)','Pkt',395,0,'Sumi Paper'],[75,'Tissue Sumi Popup 144','Pkt',2000,0,'Sumi Paper'],[76,'Tissue Paper (Napkin)','Pkt',525,0,'Sumi Paper'],[77,'Tooth pick (Dibba)','Pkt',27,.5,N],[78,'Tooth pick (Packet)','Pkt',73,1,N],[79,'Sausage stick','Kg',250,5,N],[80,'Straw long (100 pcs)','Pkt',67,0,Y],
-[81,'Nylon Rope 2-24mm','Kg',250,9,G],[82,'Twin Rope (Muda dori)','Kg',275,9,G],[83,'Pata Dori Nylon','Kg',550,9,'Nepalgunj'],[84,'Pata Dori Parachute','Kg',655,15,'Daan general orders'],[85,'Nake Dori 8-10mm','Kg',95,0,E],[86,'Damlo Dori 12-20mm','Kg',90,7,E],[87,'Sutari Mayur','Kg',240,7,E],[88,'Sutari Gajab','Kg',90,7,E],[89,'Sutari Everest Egg','Kg',90,7,E],[90,'Guchha Sutali','Kg',130,10,E],[91,'Egg Sutali (Shree)','Kg',90,6,S],[92,'Shopping Bag Fabric 1 D-cut','Kg',200,11,I],[93,'Shopping Bag Fabric 2 D-cut','Kg',180,11,'Jay Pashupatinath'],[94,'HM Shopping Bag','Kg',195,6,D],[95,'LD Shopping Bag','Kg',220,6,D],[96,'BOPP Packing with seal','Kg',335,10,'Deepak plastic'],
-[97,'Nariwal jhadu 250g','Pcs',40,2,'Kushal Jhadu'],[98,'Nariwal jhadu 250g Wire','Pcs',35,2,'Bhawani Jhadu'],[99,'Nariwal jhadu 350g','Pcs',50,2,'Kushal Jhadu'],[100,'Amriso Kucho','Pcs',50,0,'local'],[101,'Nariwal jhadu 400g','Pcs',60,2,'Kushal Jhadu'],[102,'Check Tripal 90gsm','Sqmtr',2.2,.1,I],[103,'Sha. Nepali Tripal 140gsm','Sqmtr',3,.1,I],[104,'Sha. Nepali Tripal 140gsm','Sqmtr',3.3,.01,S],[105,'Roopam Tripal 170gsm','Sqmtr',6.6,.15,G],[106,'Sha. Tunnel 120gsm','Sqmtr',6.8,.15,G],[107,'Shalimar orig. 170gsm','Sqmtr',7.4,.15,G],[108,'Shalimar orig. 225gsm','Sqmtr',9.3,.2,G],[109,'Sarathi Tunnel 120gsm','Sqmtr',5,.15,G],[110,'Green Net 3*50m','Bundle',5500,100,S],[111,'Super pulin 120gsm','Sqmtr',5.8,.15,S],[112,'Silpulin 120gsm','Sqmtr',8.4,.15,G],[113,'Dhoja pataka','Pkt',320,0,'ABS'],
-[119,'Rubber gloves green','Pairs',48,1,T],[120,'Rubber gloves half orange','Pairs',40,1,T],[121,'Rubber gloves full orange','Pairs',42,1,T],[122,'Plastic shoe cover','Pairs',75,1,G],[123,'Raincoat Half (Shalimar)','Pcs',158,1.5,G],[124,'Raincoat Full set (Shalimar)','Pcs',275,1.5,G],[125,'Raincoat Half (Superpulin)','Pcs',120,1.5,'Prayas Chhata udhyog'],[126,'Raincoat Half (Junior)','Pcs',135,1.5,G],[127,'Raincoat Half (Sarathi)','Pcs',125,1.5,G],[128,'Bike Rope Flat 10/pkt','Pkt',40,0,C],[129,'Bike Rope Round 24/pkt','Pkt',25,0,C],[130,'Rubber Band zero','Kg',625,0,C],[131,'Rubber Band 1"','Kg',500,8,C],[132,'Boot Polish Cherry','Dozen',325,10,'Prayas Chhata udhyog'],[133,'Boot Polish Bee & flower','Dozen',425,10,'Prayas Chhata udhyog'],
-[134,'Cotton mop 10 steel','Pcs',220,5,'Amrit bhurtel'],[135,'Cotton mop 10 steel (2)','Pcs',260,5,''],[136,'Umbrella Net','Pcs',350,0,''],[137,'Umbrella','Pcs',320,0,''],[138,'Bike Cover','Pcs',375,5,''],[139,'Tiffin Bag (2)','Pcs',45,1,''],[140,'Padlock 40mm','Pcs',105,0,'Rajesh'],...[[141,50,155],[142,60,245],[143,65,270],[144,20,37.5],[145,32,60]].map(a=>[a[0],'Padlock '+a[1]+'mm','Pcs',a[2],0,'']),[146,'Garbage Bag Roll (chinese)','Roll',85,2,''],[147,'Garbage Bag Roll (chinese) 2','Roll',175,5,''],[148,'Wrapper plastic 300g','Roll',155,5,'Garga Trading'],[149,'Wrapper plastic 1600g','Roll',460,10,'Garga Trading']];
-// which register items each line belongs to: [line, name pattern, size pattern]
-const MAP=[[1,'^HM Bag','^1/2'],[2,'^HM Bag','^[1235] kg'],[3,'^Fresh Bag','^1/2'],[4,'^Fresh Bag','^(?!1/2)'],[5,'^Normal Bag','^1/2'],[6,'^Normal Bag','^[1235] kg'],[7,'^Ld Packing','^3x4'],[8,'^Ld Packing','^4x5'],[9,'^Ld Packing','^5x7'],[10,'^Ld Packing','^(6x8|7x10|9x12|10x14|12\\*18|18\\*30)'],[16,'^ST Bag','^[1235] kg'],
-...[1,2,3,4,5,6].map(n=>[19+n,'Panda Bag','^Size '+n+'$']),[44,'Panda Bag','Tiffin'],...[[37,1],[38,2],[39,3],[41,4],[42,5],[40,6],[43,7]].map(([l,n])=>[l,'^राम्रो फिता','^Size '+n+'$']),
-[45,'^Paper Cup','^130'],[47,'^Paper Cup','^210'],[48,'^Paper Cup','^210'],[49,'^Paper Cup','^250'],[51,'^Plastic Glass','^200'],[52,'^Plastic Glass','^250 ml$'],[54,'Plastic Spoon',''],[53,'Plastic Spoon',''],[55,'Plastic Forks',''],[59,'Kachaura',''],[60,'Alu. Foil','^700'],[61,'Alu. Foil','^1 kg'],[64,'^Paper Plate','No. 6$'],[65,'^Paper Plate','No. 8$'],[67,'^Paper Plate','No. 10$'],[68,'^Paper Plate','No. 12$'],[70,'^Duna','7$'],[71,'^Duna','8$'],[72,'Alu. Rider','^6\\*8'],[73,'Alu. Rider','^7\\*9'],[75,'Sumi Popup','^144'],[77,'Tooth Pick','Box'],[78,'Tooth Pick','Packet'],
-[81,'^Nilon Dori',''],[85,'Nake Dori',''],[86,'Damlo Dori',''],[87,'Mayur',''],[88,'Gajab Sutali',''],[89,'Anda Sutali',''],[91,'Anda Sutali',''],[92,'^Fiber Bag - राम्रो',''],[93,'^Fiber Bag - सस्तो',''],[103,'Nepali Tripal$',''],[104,'Nepali Tripal$',''],[105,'Rupam',''],[106,'Shalimar Indian Tunnel \\(',''],[109,'Sarathi Indian Tunnel',''],[112,'Silpaulin Indian Tunnel',''],[110,'^Green Net',''],[113,'(Dhoja|Dhaja) [Pp]ataka',''],[119,'^Green Gloves',''],[120,'Red Rubber Gloves','Half'],[121,'Red Rubber Gloves','Full'],[123,'^Shalimar RainCoat','Single'],[124,'^Shalimar RainCoat','Full'],[126,'^Shalimar RainCoat','Junior'],[127,'^Sarathi$','Single'],[128,'Rope च्याप्लो',''],[129,'Rope गोलो',''],[130,'^Rubber Band','^0$'],[131,'^Rubber Band','^1$'],[132,'Chery',''],[133,'Bee & flower','']];
+let PL=[];
 const today=()=>new Date().toISOString().slice(0,10);
 const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const unitKey=u=>{const k=norm(u).replace(/\./g,'');return {pis:'pcs',nos:'pcs',pairs:'pcs',piece:'pcs',packet:'pkt',sqmtr:'sqm'}[k]||k};
@@ -849,9 +555,6 @@ function usePrice(x,p){x.primary=p.id;x.rate=p.rate;x.transport=p.transport;x.ot
 const landed=p=>(p.rate||0)+(p.transport||0)+(p.other||0);
 // keeps a history entry whenever a rate is changed anywhere else in the app
 function syncPrices(){let changed=false;items.forEach(x=>{if(x.rate===null||x.rate===undefined||x.rate==='')return;const p=primaryOf(x);if(p&&p.rate===x.rate&&(p.transport||0)===(x.transport||0)&&(p.other||0)===(x.other||0))return;const n={id:uid(),date:today(),supplier:x.supplier||'',unit:p?.unit||x.unit,rate:x.rate,transport:x.transport||0,other:x.other||0,source:'Entered in app'};(x.prices=x.prices||[]).push(n);x.primary=n.id;changed=true});if(changed)persist()}
-const lineRecord=l=>({id:uid(),date:today(),supplier:l[5],unit:l[2],rate:l[3],transport:l[4],other:0,source:'Price list #'+l[0]});
-function importPriceList(){syncPrices();
- MAP.forEach(([no,n,z])=>{const l=PL.find(a=>a[0]===no),rn=new RegExp(n),rz=new RegExp(z,'i');items.forEach(x=>{if(!rn.test(x.name)||!rz.test(x.size||''))return;x.prices=x.prices||[];if(x.prices.some(p=>p.source==='Price list #'+no))return;const p=lineRecord(l);x.prices.push(p);usePrice(x,p);if(l[6]&&!x.sales?.length)x.sales=[{qty:1,rate:l[6]}]})});persist()}
 const stockQty=x=>x.physical??x.book;
 function stockAmount(x){const p=primaryOf(x),q=stockQty(x);if(!p||q===null||q===undefined||q===''||unitKey(p.unit)!==unitKey(x.unit))return null;return q*landed(p)}
 let priceId=null;
@@ -886,23 +589,14 @@ function drawStockValue(){
  $('mValue').textContent=rs(total);$('mValue').nextElementSibling.textContent=qty?`Quantity × primary landed cost · ${n} items counted`+(qty>n?` · ${qty-n} with quantity need a rate in the same unit`:''):'No stock quantities entered yet, so the value is zero.';
  const th=$('costBody').closest('table').tHead.rows[0];if(!th.querySelector('.amt')){const h=document.createElement('th');h.className='amt';h.textContent='Stock amount';th.insertBefore(h,th.lastElementChild)}
  [...$('costBody').rows].forEach(tr=>{const id=tr.dataset.id;if(!id||tr.querySelector('.amt'))return;const x=items.find(a=>a.id===id),a=stockAmount(x),td=document.createElement('td');td.className='amt';td.textContent=a===null?'—':rs(a);tr.insertBefore(td,tr.lastElementChild);tr.querySelector('.menu')?.insertAdjacentHTML('afterbegin',`<button onclick="openPrices('${id}')">Price history / primary rate</button>`)})}
-// lines with no usable rate in the PDF are still recorded
-PL.push([66,'Paper Plate 9"','Pkt',null,null,H],...[[114,'Cartoon tape 900g'],[115,'Selo Tape'],[116,'PVC Tape'],[117,'Masking Tape 1"'],[118,'Masking Tape 2"']].map(([n,t])=>[n,t,'',null,null,'ABS']));PL.sort((a,b)=>a[0]-b[0]);
-// similar products from other suppliers: added to history, never made primary automatically
-const ALT=[[11,'^White Roll',''],[12,'^Black Roll',''],[57,'Plate Khande',''],[58,'Plate Sadha',''],[62,'Alu. Container','^450'],[63,'Alu. Container','^660'],[69,'^Paper Plate','No. 10$'],[76,'^Napkin Tissue',''],[80,'^Straw$',''],[83,'Pata Dori',''],[84,'Pata Dori',''],[90,'Golo Poka',''],[94,'^D-cut',''],[95,'^D-cut',''],...[97,98,99,100,101].map(n=>[n,'^Jhadu$','']),[107,'Shalimar Indian Tunnel \\(',''],[108,'Shalimar Indian Tunnel \\(',''],[111,'Silpaulin Indian Tunnel',''],[125,'^Shalimar RainCoat','Single'],[125,'^Sarathi$','Single'],[134,'^Mop$','10T'],[135,'^Mop$','10T'],[138,'Shalimar Bike Cover',''],[139,'Panda Bag','Tiffin'],[146,'Tearable Roll',''],[147,'Tearable Roll','']];
-const lineOf=p=>+(String(p.source).match(/^Price list #(\d+)/)||[])[1];
 const SUPPLIERRATES_KEY='kamal_supplier_rates_v1';
 function supplierRateData(){return PL.map(l=>({no:l[0],particular:l[1],unit:l[2],rate:l[3],transport:l[4],supplier:l[5],wholesale:l[6]}))}
 function loadSupplierRates(){
- try{const saved=JSON.parse(localStorage.getItem(SUPPLIERRATES_KEY));if(!Array.isArray(saved))return;
- saved.forEach(s=>{const l=PL.find(a=>a[0]==s.no);if(!l)return;l[1]=String(s.particular||l[1]);l[2]=String(s.unit||l[2]);l[3]=s.rate===null?null:Number(s.rate);l[4]=s.transport===null?null:Number(s.transport);l[5]=String(s.supplier||'');l[6]=s.wholesale===null||s.wholesale===''?null:Number(s.wholesale)});
- }catch(e){}
+ try{
+  const saved=JSON.parse(localStorage.getItem(SUPPLIERRATES_KEY));if(!Array.isArray(saved))return;
+  PL=saved.map(s=>[Number(s.no),String(s.particular||''),String(s.unit||''),s.rate===null||s.rate===undefined||s.rate===''?null:Number(s.rate),s.transport===null||s.transport===undefined||s.transport===''?null:Number(s.transport),String(s.supplier||''),s.wholesale===null||s.wholesale===undefined||s.wholesale===''?null:Number(s.wholesale)]);
+ }catch(e){PL=[]}
 }
-function importSupplierRates(){
- ALT.forEach(([no,n,z])=>{const l=PL.find(a=>a[0]===no),rn=new RegExp(n),rz=new RegExp(z,'i');items.forEach(x=>{if(!rn.test(x.name)||!rz.test(x.size||''))return;x.prices=x.prices||[];if(!x.prices.some(p=>p.source==='Price list #'+no))x.prices.push(lineRecord(l))})});
- items.forEach(x=>x.prices?.forEach(p=>{const l=PL.find(a=>a[0]===lineOf(p));if(l)p.particular=l[1]}));persist()}
-// undo supplier names that the price list import filled in, so items return to their usual order
-function clearImportedSuppliers(){items.forEach(x=>{if(x.supplier&&x.prices?.some(p=>String(p.source).startsWith('Price list')&&p.supplier===x.supplier))x.supplier=''});persist()}
 function priceLinks(){[['itemBody',2],['costBody',0]].forEach(([body,cell])=>[...$(body).rows].forEach(tr=>{const x=items.find(a=>a.id===tr.dataset.id);if(!x?.prices?.length||tr.querySelector('.plink'))return;
  const names=new Set(x.prices.map(p=>p.supplier).filter(Boolean)).size,b=document.createElement('button');b.type='button';b.className='plink';b.dataset.label=names>1?`${names} supplier prices ›`:'Price details ›';b.setAttribute('aria-label',b.dataset.label);b.onclick=e=>{e.stopPropagation();openPrices(x.id)};tr.cells[cell].append(b)}))}
 function resetOrder(){if(!confirm('Remove your dragged and inserted positions and use the default order (category, name, size)?'))return;items.forEach(x=>{delete x.pos;delete x.near});if(persist()){render();alert('Default order restored.')}}
@@ -1045,171 +739,221 @@ document.querySelectorAll('.tablewrap').forEach(w=>{
  const ro=new ResizeObserver(size);ro.observe(w);ro.observe(w.querySelector('table'));
 });
 
-// ---- GitHub cloud storage (through a Cloudflare Worker; never expose a GitHub token here) ----
-const CLOUD_ENDPOINT_KEY='kamal_stock_cloud_endpoint_v1';
-const CLOUD_ADMIN_KEY='kamal_stock_cloud_admin_key';
-let cloudReady=false,cloudConnecting=false,cloudTimer=null,cloudInFlight=null,cloudConflict=false;
-let cloudSha=null,cloudSyncedSignature=null,cloudPending=null,cloudRevision=0;
-function cloudEndpoint(){return (localStorage.getItem(CLOUD_ENDPOINT_KEY)||$('cloudEndpoint')?.value||'').trim().replace(/\/+$/,'')}
-function cloudAdminKey(){return sessionStorage.getItem(CLOUD_ADMIN_KEY)||$('cloudKey')?.value||''}
-function cloudStatus(message, bad=false){const el=$('cloudStatus');if(el){el.textContent=message;el.style.color=bad?'#c2413b':'#12805c'}}
-function cloudHasUnsyncedChanges(){return cloudConnecting||!!cloudInFlight||!!cloudTimer||!!cloudPending}
-function cloudHeaders(method){return method==='PUT'?{'Content-Type':'application/json','X-Admin-Key':cloudAdminKey()}:{}}
-function cloudPayload(){
- return {version:3,updated:new Date().toISOString(),items:JSON.parse(JSON.stringify(items)),categories:JSON.parse(JSON.stringify(cats)),supplierRates:supplierRateData()};
+// ---- Authenticated Cloudflare D1 state API ----
+const SYNC_META_KEY='kamal_stock_d1_sync_meta_v1';
+const RECOVERY_KEY='kamal_stock_d1_recovery_v1';
+let authReady=false,serverRevision=0,saveTimer=null,retryTimer=null,saveInFlight=null,savePending=null;
+let syncBlocked=false,lastSavedSignature='',saveSequence=0,pollTimer=null,appInitialized=false,currentUsername='',pendingLoginRecovery=null;
+class ApiError extends Error{constructor(message,status,body){super(message);this.name='ApiError';this.status=status;this.body=body}}
+function syncStatus(message,bad=false){const el=$('syncStatus');if(el){el.textContent=message;el.style.color=bad?'#c2413b':'#12805c'}}
+function hasUnsavedChanges(){return !!saveTimer||!!retryTimer||!!saveInFlight||!!savePending}
+function stateSnapshot(){return {version:3,updated:new Date().toISOString(),items:JSON.parse(JSON.stringify(items)),categories:JSON.parse(JSON.stringify(cats)),supplierRates:supplierRateData()}}
+function stateSignature(data){return JSON.stringify({version:data.version,items:data.items,categories:data.categories,supplierRates:data.supplierRates||[]})}
+function readLocalJson(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+function readSyncMeta(){return readLocalJson(SYNC_META_KEY)||{}}
+function writeSyncMeta(pending,baseRevision=serverRevision){
+ try{localStorage.setItem(SYNC_META_KEY,JSON.stringify({pending,baseRevision,revision:serverRevision,updatedAt:new Date().toISOString()}))}
+ catch{syncStatus('Local changes pending · browser storage is unavailable',true)}
 }
-function cloudSignature(data){return JSON.stringify({version:data.version,items:data.items,categories:data.categories,supplierRates:data.supplierRates})}
-class CloudRequestError extends Error{
- constructor(message,status,retryable){super(message);this.name='CloudRequestError';this.status=status;this.retryable=retryable}
+function localCacheSnapshot(){
+ const cachedItems=readLocalJson(KEY),cachedCategories=readLocalJson(CKEY);
+ if(!Array.isArray(cachedItems)||!Array.isArray(cachedCategories))return null;
+ const rates=readLocalJson(SUPPLIERRATES_KEY);
+ return {version:3,items:cachedItems,categories:cachedCategories,supplierRates:Array.isArray(rates)?rates:supplierRateData()};
 }
-async function cloudRequest(method, body){
- const endpoint=cloudEndpoint();if(!endpoint)throw new Error('Enter your Cloudflare Worker URL in Settings.');
- const response=await fetch(endpoint,{method,headers:cloudHeaders(method),...(body?{body:JSON.stringify(body)}:{})});
- let result={};try{result=await response.json()}catch(e){}
- if(!response.ok)throw new CloudRequestError(result.error||`Cloud request failed (${response.status})`,response.status,result.retryable);
+function setLocalState(data){
+ items=data.items;cats=data.categories;
+ if(Array.isArray(data.supplierRates))localStorage.setItem(SUPPLIERRATES_KEY,JSON.stringify(data.supplierRates));
+ localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CKEY,JSON.stringify(cats));
+ loadSupplierRates();
+}
+function saveRecoveryCopy(data,reason){
+ try{
+  localStorage.setItem(RECOVERY_KEY,JSON.stringify({savedAt:new Date().toISOString(),reason,data}));
+  const button=$('downloadRecoverySettings');if(button)button.hidden=false;
+ }catch{syncStatus('Could not preserve a local recovery copy',true)}
+}
+function downloadRecoveryBackup(){
+ const backup=readLocalJson(RECOVERY_KEY);
+ if(!backup?.data){syncStatus('No local recovery copy is available',true);return}
+ download(new Blob([JSON.stringify({version:3,exported:new Date().toISOString(),...backup.data},null,2)],{type:'application/json'}),'kamal-traders-offline-recovery.json');
+}
+async function appRequest(path,{method='GET',body=null}={}){
+ let response;
+ try{response=await fetch('/api'+path,{method,credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{})})}
+ catch{throw new ApiError('Cannot reach the stock service. Check the connection and try again.')}
+ let result={};try{result=await response.json()}catch{}
+ if(!response.ok)throw new ApiError(result.error||`Request failed (${response.status})`,response.status,result);
  return result;
 }
-const cloudDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function cloudWriteWithRetry(data,expectedSha){
+function showLoginMessage(message,bad=true){const el=$('loginMessage');el.textContent=message;el.style.color=bad?'#c2413b':'#12805c'}
+function setLoginBusy(busy){$('loginButton').disabled=busy;$('loginButton').textContent=busy?'Signing in…':'Sign in'}
+function updateRecoveryControls(){const visible=!!readLocalJson(RECOVERY_KEY);$('downloadRecoverySettings').hidden=!visible}
+function startPolling(){
+ clearInterval(pollTimer);pollTimer=setInterval(()=>{pollRemoteState()},5000);
+}
+async function pollRemoteState(){
+ if(!authReady||syncBlocked||savePending||saveInFlight||dirty||document.hidden||
+    $('itemModal').classList.contains('show')||[...document.querySelectorAll('dialog')].some(dialog=>dialog.open))return;
+ try{
+  const current=await appRequest('/state/revision');
+  if(current.revision<=serverRevision)return;
+  const latest=await appRequest('/state');
+  if(latest.revision<=serverRevision||savePending||saveInFlight)return;
+  serverRevision=latest.revision;lastSavedSignature=stateSignature(latest.data);
+  setLocalState(latest.data);writeSyncMeta(false);render();updateRecoveryControls();
+  syncStatus('Updated from another device');
+ }catch(error){
+  if(error.status===401)expireSession();
+  else syncStatus('Online status unavailable',true);
+ }
+}
+function queueCloudSave(){
+ if(!authReady||syncBlocked)return;
+ let data,signature;
+ try{data=stateSnapshot();signature=stateSignature(data)}
+ catch(error){syncStatus('Local changes pending · '+error.message,true);return}
+ savePending={data,signature,sequence:++saveSequence,expectedRevision:serverRevision};
+ if(signature===lastSavedSignature&&!saveInFlight){
+  clearTimeout(saveTimer);saveTimer=null;savePending=null;writeSyncMeta(false);syncStatus('Saved online');return;
+ }
+ writeSyncMeta(true,serverRevision);syncStatus('Saving shortly…');
+ clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;flushCloudSave()},900);
+}
+const saveDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function sendStateWithRetry(pending){
  for(let attempt=0;;attempt++){
-  try{
-   const result=await cloudRequest('PUT',{data,expectedSha:expectedSha||null});
-   if(result.ok!==true||!result.commit||!result.sha)throw new Error('The Worker did not confirm a GitHub commit. Check the Worker logs before retrying.');
-   return result;
-  }catch(e){
-   const retryable=e.retryable!==false&&(!e.status||[408,425,429,500,502,503,504].includes(e.status));
-   if(!retryable||attempt>=3)throw e;
+  try{return await appRequest('/state',{method:'PUT',body:{data:pending.data,expectedRevision:pending.expectedRevision}})}
+  catch(error){
+   const retryable=!error.status||error.status===429||error.status>=500;
+   if(!retryable||attempt>=3)throw error;
    const wait=700*Math.pow(2,attempt);
-   cloudStatus(`Sync failed: ${e.message} · retrying in ${Math.round(wait/1000)}s`,true);
-   await cloudDelay(wait);
+   syncStatus(`Connection interrupted · retrying in ${Math.ceil(wait/1000)}s`,true);
+   await saveDelay(wait);
   }
  }
 }
-async function cloudConnect(){
- const endpoint=$('cloudEndpoint').value.trim(),key=$('cloudKey').value;
- if(!endpoint||!key){cloudStatus('Enter the Worker URL and admin key.',true);return}
- if(cloudConnecting||cloudInFlight){cloudStatus('A cloud operation is already in progress.');return}
- if(cloudReady&&cloudPending&&!confirm('Discard the unsynchronized local changes and load the current cloud data?'))return;
- clearTimeout(cloudTimer);cloudTimer=null;
- localStorage.setItem(CLOUD_ENDPOINT_KEY,endpoint);sessionStorage.setItem(CLOUD_ADMIN_KEY,key);
- const startingRevision=localMutationRevision;
- cloudConnecting=true;cloudStatus('Connecting and loading GitHub data…');
- try{
-  const result=await cloudRequest('GET');
-  if(!result.data||!Array.isArray(result.data.items))throw new Error('Cloud data file is missing or has an invalid format. Publish local data to initialize it.');
-  if(typeof result.sha!=='string'||!result.sha)throw new Error('The Worker did not return the GitHub file SHA. Cloud data was not loaded.');
-  if(startingRevision!==localMutationRevision)throw new Error('Local data changed while cloud data was loading. Your local changes were preserved; connect again to load the cloud version.');
-  items=result.data.items;cats=Array.isArray(result.data.categories)?result.data.categories:[];
-  if(Array.isArray(result.data.supplierRates)){localStorage.setItem(SUPPLIERRATES_KEY,JSON.stringify(result.data.supplierRates));loadSupplierRates()}
-  localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CKEY,JSON.stringify(cats));
-  cloudSha=result.sha;cloudPending=null;cloudConflict=false;cloudReady=true;
-  cloudSyncedSignature=cloudSignature(cloudPayload());
-  cloudConnecting=false;
-  render();
-  if(!cloudPending)cloudStatus(`Connected · ${items.length} items loaded from GitHub`);
- }catch(e){cloudReady=false;cloudStatus(e.message,true)}
- finally{cloudConnecting=false}
-}
-async function cloudPublish(){
- const endpoint=$('cloudEndpoint').value.trim(),key=$('cloudKey').value;
- if(!endpoint||!key){cloudStatus('Enter the Worker URL and admin key.',true);return}
- if(!confirm('Publish this browser’s current items and categories to GitHub? This will replace the cloud data file.'))return;
- if(cloudConnecting||cloudInFlight){cloudStatus('A cloud operation is already in progress.');return}
- localStorage.setItem(CLOUD_ENDPOINT_KEY,endpoint);sessionStorage.setItem(CLOUD_ADMIN_KEY,key);
- cloudConnecting=true;cloudStatus('Publishing local data to GitHub…');
- const startingRevision=localMutationRevision,payload=cloudPayload(),signature=cloudSignature(payload);
- try{
-  let expectedSha=null;
-  try{const current=await cloudRequest('GET');expectedSha=current.sha||null}
-  catch(e){if(e.status!==404)throw e}
-  const result=await cloudWriteWithRetry(payload,expectedSha);
-  cloudSha=result.sha;cloudSyncedSignature=signature;cloudReady=true;cloudConflict=false;
-  if(startingRevision===localMutationRevision){cloudPending=null;cloudStatus(`Synced · ${payload.items.length} items saved to GitHub`)}
- }catch(e){cloudStatus(e.message,true)}
- finally{cloudConnecting=false;if(cloudReady&&startingRevision!==localMutationRevision)queueCloudSave()}
-}
-async function cloudSyncNow(){
- if(!cloudReady){await cloudConnect();return}
- if(cloudConflict){cloudStatus('Cloud data changed elsewhere. Load cloud data before syncing again.',true);return}
- if(!cloudPending)queueCloudSave();
- clearTimeout(cloudTimer);cloudTimer=null;
- await flushCloudSave();
-}
-function queueCloudSave(){
- if(!cloudReady||cloudConnecting||cloudConflict||!cloudEndpoint()||!cloudAdminKey())return;
- try{
-  const payload=cloudPayload(),signature=cloudSignature(payload);
-  cloudPending={payload,signature,revision:++cloudRevision};
-  if(signature===cloudSyncedSignature&&!cloudInFlight){
-   clearTimeout(cloudTimer);cloudTimer=null;cloudPending=null;cloudStatus('Synced');return;
-  }
- }catch(e){cloudStatus('Local changes pending · '+e.message,true);return}
- cloudStatus('Local changes pending');
- clearTimeout(cloudTimer);
- cloudTimer=setTimeout(()=>{cloudTimer=null;flushCloudSave()},1200);
-}
 async function flushCloudSave(){
- if(!cloudReady||cloudConnecting||cloudConflict)return;
- if(cloudInFlight)return cloudInFlight;
- if(!cloudPending)queueCloudSave();
- const pending=cloudPending;
+ if(!authReady||syncBlocked)return;
+ if(saveInFlight)return saveInFlight;
+ if(!savePending)queueCloudSave();
+ const pending=savePending;
  if(!pending)return;
- if(pending.signature===cloudSyncedSignature){cloudPending=null;cloudStatus('Synced');return}
- cloudStatus('Saving…');
- let writeCompleted=false;
+ if(pending.signature===lastSavedSignature){savePending=null;writeSyncMeta(false);syncStatus('Saved online');return}
+ syncStatus('Saving…');
  const task=(async()=>{
   try{
-   const result=await cloudWriteWithRetry(pending.payload,cloudSha);
-   writeCompleted=true;
-   cloudSha=result.sha;cloudSyncedSignature=pending.signature;
-   if(cloudPending&&cloudPending.signature===pending.signature)cloudPending=null;
-   cloudStatus(`Synced · ${pending.payload.items.length} items saved to GitHub`);
-  }catch(e){
-   if(e.status===409)cloudConflict=true;
-   else if(!e.status||e.status===429||e.status>=500)cloudSyncedSignature=null;
-   cloudStatus(`Sync failed: ${e.message}`,true);
+   const result=await sendStateWithRetry(pending);
+   serverRevision=result.revision;lastSavedSignature=pending.signature;
+   if(savePending?.sequence===pending.sequence)savePending=null;
+   if(savePending){
+    savePending.expectedRevision=serverRevision;writeSyncMeta(true,serverRevision);
+   }else writeSyncMeta(false);
+   syncStatus('Saved online');
+  }catch(error){
+   if(error.status===409){
+    syncBlocked=true;saveRecoveryCopy(stateSnapshot(),'another device changed the cloud inventory');
+    $('syncConflictBanner').hidden=false;syncStatus('Conflict · local changes need review',true);
+   }else if(error.status===401){
+    expireSession();
+   }else{
+    syncStatus('Offline · changes are saved on this device',true);
+    clearTimeout(retryTimer);retryTimer=setTimeout(()=>{retryTimer=null;flushCloudSave()},15000);
+   }
   }finally{
-   cloudInFlight=null;
-   if(cloudConflict)return;
-   if(cloudPending&&cloudPending.revision>pending.revision&&(!writeCompleted||cloudPending.signature!==cloudSyncedSignature)){
-    clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudTimer=null;flushCloudSave()},0);
-   }else if(writeCompleted&&cloudPending&&cloudPending.signature===cloudSyncedSignature){
-    cloudPending=null;cloudStatus('Synced');
+   saveInFlight=null;
+   if(savePending&&!syncBlocked&&!retryTimer){
+    savePending.expectedRevision=serverRevision;
+    clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;flushCloudSave()},saveTimer?900:0);
    }
   }
  })();
- cloudInFlight=task;
- return task;
+ saveInFlight=task;return task;
 }
-function initCloudSettings(){
- const endpoint=localStorage.getItem(CLOUD_ENDPOINT_KEY)||'';
- if($('cloudEndpoint'))$('cloudEndpoint').value=endpoint;
- if(endpoint&&sessionStorage.getItem('kamal_stock_cloud_admin_key')){
-  $('cloudKey').value=sessionStorage.getItem(CLOUD_ADMIN_KEY);
-  cloudConnect();
+function applyLegacyDataMigrations(){
+ ['kamal_bag_sizes_v1','kamal_csv_aca53c','kamal_prices_v1','kamal_prices_aca53c_alt','kamal_supfix_v1'].forEach(key=>{try{localStorage.setItem(key,'1')}catch{}})
+}
+async function openAuthenticatedApp(username,state,{useCloud=false}={}){
+ if(!state||!Number.isSafeInteger(state.revision)||!Array.isArray(state.data?.items)||!Array.isArray(state.data?.categories))
+  throw new Error('The cloud inventory has an invalid format.');
+ const meta=readSyncMeta(),cached=localCacheSnapshot(),cacheDiffers=cached&&stateSignature(cached)!==stateSignature(state.data);
+ if(!useCloud&&meta.pending&&meta.baseRevision!==state.revision&&cached){
+  saveRecoveryCopy(cached,'offline edits conflict with newer cloud data');pendingLoginRecovery={username};$('loginForm').hidden=true;$('offlineConflictActions').hidden=false;
+  showLoginMessage('This device has offline edits and the cloud has changed. Download the recovery backup, then choose whether to continue with cloud data.',true);return;
+ }
+ let source=state.data;
+ if(!useCloud&&meta.pending&&meta.baseRevision===state.revision&&cached)source=cached;
+ else if(cacheDiffers&&cached)saveRecoveryCopy(cached,'previous local browser data');
+ serverRevision=state.revision;lastSavedSignature=stateSignature(state.data);syncBlocked=false;authReady=true;currentUsername=username;
+ setLocalState(source);writeSyncMeta(false);$('accountName').textContent=username;$('syncConflictBanner').hidden=true;$('loginScreen').hidden=true;
+ document.body.classList.add('authenticated');updateRecoveryControls();
+ if(!appInitialized){applyLegacyDataMigrations();initializeRegister();appInitialized=true}
+ else render();
+ if(stateSignature(source)!==lastSavedSignature)queueCloudSave();
+ else syncStatus(cacheDiffers?'Saved online · older local data kept in recovery backup':'Saved online');
+ pendingLoginRecovery=null;startPolling();
+}
+async function finishSignIn(username){
+ const state=await appRequest('/state');
+ await openAuthenticatedApp(username,state);
+}
+async function handleLogin(event){
+ event.preventDefault();$('offlineConflictActions').hidden=true;$('loginForm').hidden=false;showLoginMessage('');setLoginBusy(true);
+ try{
+  const credentials={username:$('loginUsername').value.trim(),password:$('loginPassword').value};
+  const result=await appRequest('/login',{method:'POST',body:credentials});$('loginPassword').value='';
+  await finishSignIn(result.username);
+ }catch(error){showLoginMessage(error.message||'Sign-in failed.');}
+ finally{setLoginBusy(false)}
+}
+async function continueWithCloud(){
+ if(!pendingLoginRecovery)return;
+ try{const state=await appRequest('/state');await openAuthenticatedApp(pendingLoginRecovery.username,state,{useCloud:true})}
+ catch(error){showLoginMessage(error.message||'Could not load cloud data.')}
+}
+async function reloadLatestCloud(){
+ if(!syncBlocked)return;
+ if(!confirm('Your local changes will remain in the downloadable recovery backup. Replace the screen with the latest cloud data?'))return;
+ saveRecoveryCopy(stateSnapshot(),'conflicting local edits before loading latest cloud data');
+ try{
+  const state=await appRequest('/state');serverRevision=state.revision;lastSavedSignature=stateSignature(state.data);
+  syncBlocked=false;savePending=null;clearTimeout(saveTimer);saveTimer=null;clearTimeout(retryTimer);retryTimer=null;
+  setLocalState(state.data);writeSyncMeta(false);render();$('syncConflictBanner').hidden=true;syncStatus('Latest cloud data loaded');updateRecoveryControls();
+ }catch(error){syncStatus(error.message||'Could not load the latest cloud data',true)}
+}
+async function signOut(){
+ if(hasUnsavedChanges()&&!confirm('There are unsaved changes. Sign out and keep them only in this browser’s recovery copy?'))return;
+ if(savePending)saveRecoveryCopy(stateSnapshot(),'pending edits at sign out');
+ try{await appRequest('/logout',{method:'POST'})}
+ catch(error){syncStatus('Sign out failed · '+error.message,true);return}
+ clearInterval(pollTimer);clearTimeout(saveTimer);clearTimeout(retryTimer);saveTimer=retryTimer=pollTimer=null;
+ authReady=false;syncBlocked=false;savePending=null;saveInFlight=null;document.body.classList.remove('authenticated');
+ $('loginScreen').hidden=false;$('loginForm').hidden=false;$('offlineConflictActions').hidden=true;$('loginPassword').value='';showLoginMessage('You have signed out.',false);
+}
+function expireSession(){
+ if(savePending)saveRecoveryCopy(stateSnapshot(),'session expired with unsaved edits');
+ authReady=false;clearInterval(pollTimer);pollTimer=null;document.body.classList.remove('authenticated');
+ $('loginScreen').hidden=false;$('loginForm').hidden=false;showLoginMessage('Your session expired. Sign in again; local pending changes have been preserved.',true);
+}
+async function initAuthentication(){
+ $('loginUsername').value='kamal';$('loginForm').addEventListener('submit',handleLogin);
+ $('logoutButton').addEventListener('click',signOut);$('useCloudButton').addEventListener('click',continueWithCloud);
+ $('downloadOfflineButton').addEventListener('click',downloadRecoveryBackup);$('downloadConflictButton').addEventListener('click',downloadRecoveryBackup);
+ $('downloadRecoverySettings').addEventListener('click',downloadRecoveryBackup);$('reloadCloudButton').addEventListener('click',reloadLatestCloud);
+ updateRecoveryControls();
+ try{const session=await appRequest('/session');await finishSignIn(session.username)}
+ catch(error){
+  $('loginScreen').hidden=false;document.body.classList.remove('authenticated');
+  showLoginMessage(error.status===401?'Sign in to open the stock register.':error.message||'Open the hosted stock register to sign in.',error.status!==401);
  }
 }
 
-load();try{const c=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(c))cats=c}catch(e){}$('sortItems').value=$('costSort').value='category';try{if(!localStorage.getItem('kamal_bag_sizes_v1')){addBagSizes();localStorage.setItem('kamal_bag_sizes_v1','1')}}catch(e){addBagSizes()}
+function initializeRegister(){
+ load();try{const c=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(c))cats=c}catch(e){}$('sortItems').value=$('costSort').value='category';try{if(!localStorage.getItem('kamal_bag_sizes_v1')){addBagSizes();localStorage.setItem('kamal_bag_sizes_v1','1')}}catch(e){addBagSizes()}
 for(const [page,search] of [['items','itemSearch'],['costs','costSearch']]){const sec=$(page),bar=$(search).parentElement,panel=bar.querySelector('.fpanel'),l=document.createElement('label');l.append('Search',$(search));panel.prepend(l);bar.prepend(sec.querySelector('.pagehead .primary'));sec.querySelector('.pagehead').remove();bar.querySelectorAll(':scope>button[onclick="selectVisible()"],:scope>button[onclick="printCurrent()"]').forEach(b=>b.remove())}
 const io=$('csvFile').parentElement;io.className='csvtools';$('settings').querySelector('.panel').append(io);io.querySelector('[onclick="bulkDelete()"]').remove();document.querySelector('#items>.toolbar+.toolbar').style.display='none';
-// one-time update from stock-items.csv; stock, cost and supplier details already entered are kept
-const CSV_ROWS=[["Plastic Bag","Fresh Bag (LD झोला) - LD झोला","1/2 kg (5*9)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","1 kg (6*12)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","2 kg (7*14)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","3 kg (9*16)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","5 kg (12*20)","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","10kg","kg"],["Plastic Bag","Fresh Bag (LD झोला) - LD bag","15kg","kg"],["Plastic Bag","Gaida Chap Bag","1 kg (6*12)","kg"],["Plastic Bag","Gaida Chap Bag","2 kg (7*14)","kg"],["Plastic Bag","Gaida Chap Bag","3 kg (9*16)","kg"],["Plastic Bag","Gaida Chap Bag","5 kg (12*20)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","1/2 kg (5*9)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","1 kg (6*12)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","2 kg (7*14)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","3 kg (9*16)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","5 kg (12*20)","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","8kg","kg"],["Plastic Bag","HM Bag (निलो झोला) - HM bag","10kg","kg"],["Plastic Bag","Kanxi LD Bag","1 kg (6*12)","kg"],["Plastic Bag","Kanxi LD Bag","2 kg (7*14)","kg"],["Plastic Bag","Kanxi LD Bag","3 kg (9*16)","kg"],["Plastic Bag","Kanxi LD Bag","5 kg (12*20)","kg"],["Plastic Bag","Ld Jhola Kalika","1 kg (6*12)","kg"],["Plastic Bag","Ld Jhola Kalika","2 kg (7*14)","kg"],["Plastic Bag","Ld Jhola Kalika","3 kg (9*16)","kg"],["Plastic Bag","Ld Jhola Kalika","5 kg (12*20)","kg"],["Plastic Bag","Ld Jhola Kalika","8 kg","kg"],["Plastic Bag","Ld Jhola Kalika","10 kg","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal झोला","1/2 kg (5*9)","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal","1 kg (6*12)","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal","2 kg (7*14)","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal","3 kg (9*16)","kg"],["Plastic Bag","Normal Bag (नोर्मल) - Normal","5 kg (12*20)","kg"],["Plastic Bag","Sp1 color Plastic bag","1 kg (6*12)","kg"],["Plastic Bag","Sp1 color Plastic bag","2 kg (7*14)","kg"],["Plastic Bag","Sp1 color Plastic bag","3 kg (9*16)","kg"],["Plastic Bag","Sp1 color Plastic bag","5 kg (12*20)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - रातो झोला","1/2 kg (5*9)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - ST bag","1 kg (6*12)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - ST bag","2 kg (7*14)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - ST bag","3 kg (9*16)","kg"],["Plastic Bag","ST Bag (Tulsi Jhola) - ST bag","5 kg (12*20)","kg"],["Plastic Bag","TPT Hariyo Bag","30kg (21*35)","kg"],["Plastic Bag","हात्तीछाप झोला (Hatichap)","1 kg (6*12)","kg"],["Plastic Bag","हात्तीछाप झोला (Hatichap)","2 kg (7*14)","kg"],["Plastic Bag","हात्तीछाप झोला (Hatichap)","3 kg (9*16)","kg"],["Plastic Bag","हात्तीछाप झोला (Hatichap)","5 kg (12*20)","kg"],["Packing Plastic","Agro Tree/plant Pouch (Biruwa)","All Sizes","kg"],["Packing Plastic","Bopp Packing [fancy packing]","L","kg"],["Packing Plastic","Bopp Packing [fancy packing]","M","kg"],["Packing Plastic","Bopp Packing [fancy packing]","S","kg"],["Packing Plastic","Clean Film Wrapping","L","pcs"],["Packing Plastic","Clean Film Wrapping","S","pcs"],["Packing Plastic","Ld Packing","3x4","inch"],["Packing Plastic","Ld Packing","4x5","inch"],["Packing Plastic","Ld Packing","5x7","inch"],["Packing Plastic","Ld Packing","6x8","inch"],["Packing Plastic","Ld Packing","7x10","inch"],["Packing Plastic","Ld Packing","9x12","inch"],["Packing Plastic","Ld Packing","10x14","inch"],["Packing Plastic","Ld Packing","12*18","inch"],["Packing Plastic","Ld Packing","18*30","inch"],["Packing Plastic","PP packing","All Sizes (8*10)","kg"],["Plastic Roll & Bora","Black Roll Sheet","3 ft","roll/kg"],["Plastic Roll & Bora","Black Roll Sheet","4 ft","roll/kg"],["Plastic Roll & Bora","Dhalan Plastic","Standard","kg"],["Plastic Roll & Bora","Grabage Bag Tearable Roll","Small","pcs"],["Plastic Roll & Bora","Grabage Bag Tearable Roll","Large","pcs"],["Plastic Roll & Bora","Grabage- Black Bag [नगरपालिका]","Standard","kg"],["Plastic Roll & Bora","Grabage- Green Bag [Home Bin]","Large","kg"],["Plastic Roll & Bora","Mulching Roll","Standard","kg"],["Plastic Roll & Bora","PP Woven Fabrics (Bora) - Dana Bora","Standard","pcs"],["Plastic Roll & Bora","PP Woven Fabrics (Bora) - Fancy Bora","Standard","pcs"],["Plastic Roll & Bora","White Roll Meter Sheet","3 ft","roll/kg"],["Plastic Roll & Bora","White Roll Meter Sheet","4 ft","roll/kg"],["Plastic Roll & Bora","ओढने प्लास्टिक Mix TPt","200 gsm","kg"],["Plastic Roll & Bora","ओढने प्लास्टिक फ्रेस","200 gsm","kg"],["Plastic Roll & Bora","ओढने प्लास्टिक फ्रेस","500 gsm","kg"],["Plastic Roll & Bora","ओढने प्लास्टिक सादा","200 gsm","kg"],["Plastic Roll & Bora","Grabage Bag Tearable Roll Double","small","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","8*10 (vvs)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","9*12(vs)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","10*14(s)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","12*16(m)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","14*18(l)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","16*20(xl)","pcs"],["Shopping/Fancy Bag & Jebra","D-cut Fresh Plastic shopping bag","18*22(xxl)","pcs"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","8*10 (vvs)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","9*12(vs)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","10*14(s)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","12*16(m)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","14*18(l)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","16*20(xl)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - राम्रो Fiber Bag","18*22(xxl)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","8*10 (vvs)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","9*12(vs)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","10*14(s)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","12*16(m)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","14*18(l)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","16*20(xl)","kg"],["Shopping/Fancy Bag & Jebra","Fiber Bag - सस्तो Fiber Bag","18*22(xxl)","kg"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 1","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 2","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 3","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 4","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 5","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Size 6","pcs"],["Shopping/Fancy Bag & Jebra","जेब्रा Panda Bag","Tiffin Bag","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 1","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 2","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 3","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 4","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 5","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 6","pcs"],["Shopping/Fancy Bag & Jebra","राम्रो फिता वाला जेब्रा","Size 7","pcs"],["Shopping/Fancy Bag & Jebra","सादा फिता वाला जेब्रा","Size 7","pcs"],["Shopping/Fancy Bag & Jebra","सादा फिता वाला जेब्रा","Size 8","pcs"],["Rain Coat & Bike Cover","Bike Cover - कपडा Bike Cover","","pcs"],["Rain Coat & Bike Cover","Bike Cover - Shalimar Bike Cover","Standard","pcs"],["Rain Coat & Bike Cover","Sarathi","Full Set","pcs"],["Rain Coat & Bike Cover","Sarathi","Single","pcs"],["Rain Coat & Bike Cover","Shalimar RainCoat","Full Set","pcs"],["Rain Coat & Bike Cover","Shalimar RainCoat","Junior","pcs"],["Rain Coat & Bike Cover","Shalimar RainCoat","Single","pcs"],["Rain Coat & Bike Cover","Silpaulin","Single","pcs"],["Rain Coat & Bike Cover","SuperMan Raincoat","Single","pcs"],["Rain Coat & Bike Cover","Tandon","Single","pcs"],["Rain Coat & Bike Cover","Tandon (Eco paulin)","Full Set","pcs"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","6*9","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","9*12","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","12*15","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","12*18","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","15*18","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","18*24","sq.ft"],["Tripal","Indian Orange/Blue Tripal - Rupam Tripal","18*30","sq.ft"],["Tripal","ITPPL Check Pal","6*9","sq.ft"],["Tripal","ITPPL Check Pal","9*12","sq.ft"],["Tripal","ITPPL Check Pal","12*15","sq.ft"],["Tripal","ITPPL Check Pal","15*18","sq.ft"],["Tripal","ITPPL Check Pal","18*24","sq.ft"],["Tripal","Shalimar Indian Tunnel Cutting (Blue)","10ft","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","6*9","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","9*12","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","12*15","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","15*18","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","18*24","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal","18*30","sq.ft"],["Tripal","Shalimar Nepali - ITPPL Nepali Tripal (Black)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","9*12","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","12*15","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","15*18","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","18*24","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (Blue)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","9*12","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","12*15","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","15*18","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","18*24","sq.ft"],["Tripal","Tunnel Tripal - Sarathi Indian Tunnel (White)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","9*12","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","12*15","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","15*18","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","18*24","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","18*36","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (Blue)","20*40 (6*12m)","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","9*12","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","12*15","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","15*18","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","18*24","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","18*30","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","18*36","sq.ft"],["Tripal","Tunnel Tripal - Shalimar Indian Tunnel (White)","20*40 (6*12m)","sq.ft"],["Tripal","Tunnel Tripal - Silpaulin Indian Tunnel","18*36","sq.ft"],["Rope","Choya","Standard","kg"],["Rope","Nilon Dori Ramro","4/6 mm","kg"],["Rope","Nilon Dori Ramro","8 mm","kg"],["Rope","Nilon Dori Ramro","10 mm","kg"],["Rope","Nilon Dori Ramro","12 mm","kg"],["Rope","Nilon Dori Ramro","14 mm","kg"],["Rope","Nilon Dori Ramro","16 mm","kg"],["Rope","Nilon Dori Ramro","18 mm","kg"],["Rope","Nilon Dori Ramro","","kg"],["Rope","Other Dori - Bike Rope गोलो","Big","pcs"],["Rope","Other Dori - Bike Rope गोलो","Small","pcs"],["Rope","Other Dori - Bike Rope च्याप्लो","Standard","pcs"],["Rope","Other Dori - Ramro Seto Pata Dori","Standard","kg"],["Rope","PP Dori - Damlo Dori","6 mm","kg"],["Rope","PP Dori - Damlo Dori","8 mm","kg"],["Rope","PP Dori - Damlo Dori","10 mm","kg"],["Rope","PP Dori - Damlo Dori","12 mm","kg"],["Rope","PP Dori - Damlo Dori","16 mm","kg"],["Rope","PP Dori - Damlo Dori","18 mm","kg"],["Rope","PP Dori - Nake Dori","Standard","kg"],["Rope","Sutali Dori - Anda Sutali","Standard","kg"],["Rope","Sutali Dori - Gajab Sutali","Standard","kg"],["Rope","Sutali Dori - Golo Poka Sutali","Standard","kg"],["Rope","Sutali Dori - Mayur Fresh Sutali","Standard","kg"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Duna Tapari with silver plating","No. 7","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Duna Tapari with silver plating","No. 8","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 6","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 7","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 8","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 9","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 10","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Paper Plate","No. 12","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Plastic Forks","Standard","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Plastic Kachaura","Standard","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Plastic Spoon","Standard","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Tooth Pick","Box","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Items - Tooth Pick","Packets","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Plate Khande","Large (ठूलो)","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Plate Khande","Small (सानो)","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Plate Sadha","Large (ठूलो)","pcs"],["Paper/Plastic Products & Spoon/Forks/Toothpick","Plastic Plate Sadha","Small (सानो)","pcs"],["Aluminium Products","Alu. Container","450 ml - 80 pcs pack","pack"],["Aluminium Products","Alu. Container","450 ml - 100 pcs pack","pack"],["Aluminium Products","Alu. Container","660 ml - 80 pcs pack","pack"],["Aluminium Products","Alu. Container","660 ml - 100 pcs pack","pack"],["Aluminium Products","Alu. Foil Or Silver paper/roll","700 gm","roll"],["Aluminium Products","Alu. Foil Or Silver paper/roll","1 kg","roll"],["Aluminium Products","Alu. Rider","6*8","Pkt"],["Aluminium Products","Alu. Rider","7*9","Pkt"],["Plastic Straw","Straw","Normal","pkt"],["Plastic/Paper Glass","Paper Cup","130 ml","pcs"],["Plastic/Paper Glass","Paper Cup","180 ml","pcs"],["Plastic/Paper Glass","Paper Cup","210 ml","pcs"],["Plastic/Paper Glass","Paper Cup","250 ml","pcs"],["Plastic/Paper Glass","Plastic Glass","130 ml","pcs"],["Plastic/Paper Glass","Plastic Glass","200 ml","pcs"],["Plastic/Paper Glass","Plastic Glass","250 ml","pcs"],["Plastic/Paper Glass","Plastic Glass","250 ml thick","pcs"],["Napkin/Tissue Paper","Napkin Tissue","Large Packet (100 pcs)","packet"],["Napkin/Tissue Paper","Napkin Tissue","Small Packet (50 pcs)","packet"],["Napkin/Tissue Paper","Popup Tissue Paper - Sumi Popup","25 pcs","packet"],["Napkin/Tissue Paper","Popup Tissue Paper - Sumi Popup","144 pcs","packet"],["Napkin/Tissue Paper","Popup Tissue Paper - Sumi Popup","250 pcs","packet"],["Napkin/Tissue Paper","Popup Tissue Paper - White Rabbit","Standard","packet"],["Napkin/Tissue Paper","Toilet Paper - Sumi Toilet Paper(10 *10 =100pcs)","L","packet"],["Napkin/Tissue Paper","Toilet Paper - Sumi Toilet Paper(10 *10 =100pcs)","S","packet"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cartoon Tape","200 gm","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cartoon Tape","800 gm","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cartoon Tape","900 gm","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cello Tape","0.5 inch (Ramro)","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Cello Tape","0.5 inch (Sasto)","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Glitter Tape","10 pcs pack","pack"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","22","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","23","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","24","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","25","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Gorilla Tape","26","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Masking Tape","1 inch x 10 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Masking Tape","1 inch x 20 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Megha","75 gm","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Renko Tape","22 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Renko Tape","30 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Cartoon Tape - Renko Tape","42 m","pcs"],["Cartoon & Other Tape (ABS Supply)","Dhaja Pataka","Standard","pcs"],["Cartoon & Other Tape (ABS Supply)","Mask","Box - Ramro","packet"],["Cartoon & Other Tape (ABS Supply)","Mask","Box - Sasto (Bacha)","box"],["Cartoon & Other Tape (ABS Supply)","Mask","Sasto","box"],["Cartoon & Other Tape (ABS Supply)","Pvc Tape (कालो Electric Tape)","Large (ठूलो)","pcs"],["Cartoon & Other Tape (ABS Supply)","Pvc Tape (कालो Electric Tape)","Small (सानो)","pcs"],["Cartoon & Other Tape (ABS Supply)","Scrioor","1201","pcs"],["Cartoon & Other Tape (ABS Supply)","Scrioor","1203","pcs"],["Cartoon & Other Tape (ABS Supply)","Scrioor","1204","pcs"],["Cartoon & Other Tape (ABS Supply)","Scrioor","1205","pcs"],["Gloves, Pipe & Rubber Band","Garden Pipe","16mm","pcs"],["Gloves, Pipe & Rubber Band","Green Gloves","Full","pcs"],["Gloves, Pipe & Rubber Band","Hairnet","normal","pkt"],["Gloves, Pipe & Rubber Band","Plastic gloves","","pcs"],["Gloves, Pipe & Rubber Band","Red Rubber Gloves","Full","pcs"],["Gloves, Pipe & Rubber Band","Red Rubber Gloves","Half","pcs"],["Gloves, Pipe & Rubber Band","Rubber Band","0","kg"],["Gloves, Pipe & Rubber Band","Rubber Band","1","kg"],["Gloves, Pipe & Rubber Band","Rubber Band","2","kg"],["Mopset/Pocha Mop","Mop","8T W (300g)","pcs"],["Mopset/Pocha Mop","Mop","10T W (400g)","pcs"],["Mopset/Pocha Mop","Mop","12T","pcs"],["Mopset/Pocha Mop","Mop","Asma S","pcs"],["Mopset/Pocha Mop","Mop","Plastic 10T","pcs"],["Mopset/Pocha Mop","Mop","Shiristhi","pcs"],["Mopset/Pocha Mop","Mop","Steel Golo (400gm)","pcs"],["Mopset/Pocha Mop","Mop","Stock Shine S","pcs"],["Mopset/Pocha Mop","Mop","Super Shiristhi","pcs"],["Mopset/Pocha Mop","Mop New","New 10","pcs"],["Mopset/Pocha Mop","Mop New","New 10\"","pcs"],["Mopset/Pocha Mop","Mop New","New 12","pcs"],["Mopset/Pocha Mop","Mop New","New 12\"","pcs"],["Mopset/Pocha Mop","Wiper","Normal","pcs"],["Kitchen Items & Others","Cloth clip","",""],["Kitchen Items & Others","Dustpan","Big","pcs"],["Kitchen Items & Others","Kitchen Appron","","pcs"],["Kitchen Items & Others","Toilet Brush (Double)","","pcs"],["Kitchen Items & Others","Toilet Brush (sigle)","","pcs"],["LPG Gas","LPG gas","14.5kg","Nos"],["LPG Gas","LPG gas cylinder","","Nos"],["Jute Dori","Jute Dori","Gundri","kg"],["Jute Dori","Jute Dori","Ping","kg"],["Jhadu","Jhadu","L","pcs"],["Jhadu","Jhadu","M","pcs"],["Jhadu","Jhadu","S","pcs"],["Other Items","Dhoja pataka","",""],["Other Items","Green Net","3*50M","Nos"],["Other Items","Plastic chtai (Gundri Jhola)","6*8","Nos"],["Other Items","Plastic chtai (Gundri)","6*8","Nos"],["Other Items","Shoe polish (Bee & flower)","","Pkt"],["Other Items","Shoe polish (Chery)","",""]];
-try{if(!localStorage.getItem('kamal_csv_aca53c')){
- localStorage.setItem('kamal_before_csv',JSON.stringify(items));
- // the Green Bag size was renamed from Standard to Large in this update
- items.forEach(x=>{if(x.name==='Grabage- Green Bag [Home Bin]'&&x.size==='Standard')x.size='Large'});
- const key=a=>a.map(v=>String(v||'').trim().toLowerCase()).join('|'),old=new Map();
- items.forEach(x=>{const k=key([x.category,x.name,x.size,x.unit]);if(!old.has(k))old.set(k,[]);old.get(k).push(x)});
- // second pass match for items that moved to another category
- const exact=new Set(CSV_ROWS.map(key)),moved=new Map();items.forEach(x=>{if(!exact.has(key([x.category,x.name,x.size,x.unit])))moved.set(key([x.name,x.size]),x)});
- const take=(n,z)=>{const k=key([n,z]),x=moved.get(k);moved.delete(k);return x};
- items=CSV_ROWS.map(([category,name,size,unit],i)=>{const m=old.get(key([category,name,size,unit]))?.shift()||take(name,size);return m?{...m,category,name,size,unit}:{id:'c'+i,category,name,size,unit,supplier:'',book:null,physical:null,remarks:'',rate:null,transport:null,other:null,created:new Date().toISOString()}});
- if(persist())localStorage.setItem('kamal_csv_aca53c','1');
-}}catch(e){}
-let fixed=false;items.forEach(x=>{const n=x.name.replace(/सटतो/g,'सस्तो');if(n!==x.name){x.name=n;fixed=true}});if(fixed)persist();
-{const b=document.createElement('button');b.type='button';b.className='light bulkbtn';b.textContent='＋ Bulk add';b.onclick=openBulk;$('items').querySelector('.toolbar>.primary').after(b);
-const bar=b.parentElement;for(const [text,cls,fn] of [['⠿ Arrange','light arrange',startArrange],['Save order','primary saveorder',saveArrange],['Cancel','light cancelorder',endArrange]]){const n=document.createElement('button');n.type='button';n.className=cls;n.textContent=text;n.onclick=fn;bar.querySelector('.fpanel').before(n)}}
+const b=document.createElement('button');b.type='button';b.className='light bulkbtn';b.textContent='＋ Bulk add';b.onclick=openBulk;$('items').querySelector('.toolbar>.primary').after(b);
+const bar=b.parentElement;for(const [text,cls,fn] of [['⠿ Arrange','light arrange',startArrange],['Save order','primary saveorder',saveArrange],['Cancel','light cancelorder',endArrange]]){const n=document.createElement('button');n.type='button';n.className=cls;n.textContent=text;n.onclick=fn;bar.querySelector('.fpanel').before(n)}
 render();
 {const bar=$('items').querySelector('.toolbar');
 for(const [text,cls,fn,id] of [['☑ Select','light selbtn',()=>setSelecting(true)],['Edit 0 selected','primary selonly',openBulkEdit,'selEdit'],['Select all shown','light selonly',()=>{document.querySelectorAll('#itemBody input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()});updateSel()}],['Delete selected','light selonly',()=>{if(!selected.size){alert('Tick the items to delete first.');return}bulkDelete();updateSel()}],['Done','light selonly',()=>setSelecting(false)],['','light dupbtn',showDups,'dupBtn']]){const n=document.createElement('button');n.type='button';n.className=cls;n.textContent=text;n.onclick=fn;if(id)n.id=id;bar.querySelector('.fpanel').before(n)}
@@ -1222,13 +966,12 @@ if(extras(items))showDups();}
 $('npLine').innerHTML='<option value="">Type my own</option>'+PL.filter(l=>l[3]!==null).map(l=>`<option value="${l[0]}">${l[0]}. ${esc(l[1])} – ${l[3]}</option>`).join('');
 const before=render;render=function(){syncPrices();before();drawStockValue()};
 const drawCosts=renderCosts;renderCosts=function(){drawCosts();drawStockValue()};
-try{if(!localStorage.getItem('kamal_prices_v1')){importPriceList();localStorage.setItem('kamal_prices_v1','1')}}catch(e){importPriceList()}
-if(!localStorage.getItem('kamal_prices_aca53c_alt')){importSupplierRates();localStorage.setItem('kamal_prices_aca53c_alt','1')}
-const d2=render;render=function(){d2();drawInventoryRates()};try{if(!localStorage.getItem('kamal_supfix_v1')){clearImportedSuppliers();localStorage.setItem('kamal_supfix_v1','1')}}catch(e){}
+const d2=render;render=function(){d2();drawInventoryRates()};
 const d3=render;render=function(){d3();priceLinks()};
 for(const n of ['renderItems','renderCosts']){const f=window[n];window[n]=function(){f();if(n==='renderCosts')drawStockValue();priceLinks()}}
 loadSupplierRates();
 render();}
-initCloudSettings();
+}
+initAuthentication();
 </script>
 </body></html>

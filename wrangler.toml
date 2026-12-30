@@ -1,9 +1,18 @@
-name = "kamal-traders-stock"
+name = "kamal-traders-stock-app"
 main = "workers/worker.js"
 compatibility_date = "2026-12-30"
 
 [vars]
-GITHUB_OWNER = "KamalBhattaraiOfficial"
-GITHUB_REPO = "kamal-traders-stock"
-GITHUB_BRANCH = "main"
-DATA_PATH = "data/stock-data.json"
+AUTH_USERNAME = "kamal"
+
+[[d1_databases]]
+binding = "STOCK_DB"
+database_name = "kamal-traders-stock-data"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "workers/migrations"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "single-page-application"
