@@ -604,12 +604,13 @@ Other Items|Green Net|3*50M|Nos
 Other Items|Cloth clip||`;
 const KEY='kamal_stock_register_v3';
 let items=[], editingId=null, costOnlyId=null, selected=new Set();
+let localMutationRevision=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>v===''||v===null||v===undefined?null:Number(v);
 const money=v=>v===null||!Number.isFinite(v)?'—':'Rs. '+v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(saved)){items=saved;return}}catch(e){}items=RAW.split('\n').filter(Boolean).map((line,i)=>{let [category,name,size,unit]=line.split('|');return {id:'seed'+i,category,name,size,unit,book:null,physical:null,remarks:'',rate:null,transport:null,other:null,created:new Date().toISOString(),seed:true}});persist()}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CKEY,JSON.stringify(cats));if(window.cloudReady)queueCloudSave();return true}catch(e){alert('This browser could not save your changes. Download a backup from Settings.');return false}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CKEY,JSON.stringify(cats))}catch(e){alert('This browser could not save your changes. Download a backup from Settings.');return false}localMutationRevision++;if(cloudReady)queueCloudSave();return true}
 const CKEY='kamal_categories_v1';
 let cats=[],draft=[],removed=[],dirty=false,editRow=null;
 function syncCats(){const n=cats.length;items.forEach(x=>{if(x.category&&!cats.includes(x.category)){const m=cats.find(c=>c.toLowerCase()===x.category.toLowerCase());if(m)x.category=m;else cats.push(x.category)}});if(cats.length!==n)persist()}
@@ -644,7 +645,7 @@ function saveCats(){const names=draft.map(d=>d.name.trim());
  items.forEach(x=>{if(map.has(x.category))x.category=map.get(x.category)});cats=names;
  if(!persist())return;resetDraft();filters.forEach(([id])=>$(id).value='');render();filters.forEach(([id,v])=>$(id).value=v);renderItems();renderCosts();$('catStatus').textContent='Changes saved'}
 function discardCats(){resetDraft();drawCats()}
-addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(dirty||cloudHasUnsyncedChanges()){e.preventDefault();e.returnValue=''}});
 function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(btn)btn.classList.add('active');closeMenus();window.scrollTo(0,0)}
 function totalCost(x){return [x.rate,x.transport,x.other].every(v=>v!==null&&v!==undefined&&v!=='')?Number(x.rate)+Number(x.transport)+Number(x.other):null}
 function render(){syncCats();if(!dirty)resetDraft();renderDashboard();fillFilters();renderItems();renderCosts();drawCats()}
@@ -1046,68 +1047,145 @@ document.querySelectorAll('.tablewrap').forEach(w=>{
 
 // ---- GitHub cloud storage (through a Cloudflare Worker; never expose a GitHub token here) ----
 const CLOUD_ENDPOINT_KEY='kamal_stock_cloud_endpoint_v1';
-let cloudReady=false, cloudTimer=null, cloudBusy=false, cloudLastLocalChange=0;
+const CLOUD_ADMIN_KEY='kamal_stock_cloud_admin_key';
+let cloudReady=false,cloudConnecting=false,cloudTimer=null,cloudInFlight=null,cloudConflict=false;
+let cloudSha=null,cloudSyncedSignature=null,cloudPending=null,cloudRevision=0;
 function cloudEndpoint(){return (localStorage.getItem(CLOUD_ENDPOINT_KEY)||$('cloudEndpoint')?.value||'').trim().replace(/\/+$/,'')}
-function cloudAdminKey(){return sessionStorage.getItem('kamal_stock_cloud_admin_key')||$('cloudKey')?.value||''}
+function cloudAdminKey(){return sessionStorage.getItem(CLOUD_ADMIN_KEY)||$('cloudKey')?.value||''}
 function cloudStatus(message, bad=false){const el=$('cloudStatus');if(el){el.textContent=message;el.style.color=bad?'#c2413b':'#12805c'}}
-function cloudHeaders(){return {'Content-Type':'application/json','X-Admin-Key':cloudAdminKey()}}
+function cloudHasUnsyncedChanges(){return cloudConnecting||!!cloudInFlight||!!cloudTimer||!!cloudPending}
+function cloudHeaders(method){return method==='PUT'?{'Content-Type':'application/json','X-Admin-Key':cloudAdminKey()}:{}}
+function cloudPayload(){
+ return {version:3,updated:new Date().toISOString(),items:JSON.parse(JSON.stringify(items)),categories:JSON.parse(JSON.stringify(cats)),supplierRates:supplierRateData()};
+}
+function cloudSignature(data){return JSON.stringify({version:data.version,items:data.items,categories:data.categories,supplierRates:data.supplierRates})}
+class CloudRequestError extends Error{
+ constructor(message,status,retryable){super(message);this.name='CloudRequestError';this.status=status;this.retryable=retryable}
+}
 async function cloudRequest(method, body){
  const endpoint=cloudEndpoint();if(!endpoint)throw new Error('Enter your Cloudflare Worker URL in Settings.');
- const response=await fetch(endpoint,{method,headers:cloudHeaders(),...(body?{body:JSON.stringify(body)}:{})});
+ const response=await fetch(endpoint,{method,headers:cloudHeaders(method),...(body?{body:JSON.stringify(body)}:{})});
  let result={};try{result=await response.json()}catch(e){}
- if(!response.ok)throw new Error(result.error||`Cloud request failed (${response.status})`);
+ if(!response.ok)throw new CloudRequestError(result.error||`Cloud request failed (${response.status})`,response.status,result.retryable);
  return result;
+}
+const cloudDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function cloudWriteWithRetry(data,expectedSha){
+ for(let attempt=0;;attempt++){
+  try{
+   const result=await cloudRequest('PUT',{data,expectedSha:expectedSha||null});
+   if(result.ok!==true||!result.commit||!result.sha)throw new Error('The Worker did not confirm a GitHub commit. Check the Worker logs before retrying.');
+   return result;
+  }catch(e){
+   const retryable=e.retryable!==false&&(!e.status||[408,425,429,500,502,503,504].includes(e.status));
+   if(!retryable||attempt>=3)throw e;
+   const wait=700*Math.pow(2,attempt);
+   cloudStatus(`Sync failed: ${e.message} · retrying in ${Math.round(wait/1000)}s`,true);
+   await cloudDelay(wait);
+  }
+ }
 }
 async function cloudConnect(){
  const endpoint=$('cloudEndpoint').value.trim(),key=$('cloudKey').value;
  if(!endpoint||!key){cloudStatus('Enter the Worker URL and admin key.',true);return}
- localStorage.setItem(CLOUD_ENDPOINT_KEY,endpoint);sessionStorage.setItem('kamal_stock_cloud_admin_key',key);
- cloudStatus('Connecting and loading GitHub data…');
+ if(cloudConnecting||cloudInFlight){cloudStatus('A cloud operation is already in progress.');return}
+ if(cloudReady&&cloudPending&&!confirm('Discard the unsynchronized local changes and load the current cloud data?'))return;
+ clearTimeout(cloudTimer);cloudTimer=null;
+ localStorage.setItem(CLOUD_ENDPOINT_KEY,endpoint);sessionStorage.setItem(CLOUD_ADMIN_KEY,key);
+ const startingRevision=localMutationRevision;
+ cloudConnecting=true;cloudStatus('Connecting and loading GitHub data…');
  try{
   const result=await cloudRequest('GET');
   if(!result.data||!Array.isArray(result.data.items))throw new Error('Cloud data file is missing or has an invalid format. Publish local data to initialize it.');
+  if(typeof result.sha!=='string'||!result.sha)throw new Error('The Worker did not return the GitHub file SHA. Cloud data was not loaded.');
+  if(startingRevision!==localMutationRevision)throw new Error('Local data changed while cloud data was loading. Your local changes were preserved; connect again to load the cloud version.');
   items=result.data.items;cats=Array.isArray(result.data.categories)?result.data.categories:[];
   if(Array.isArray(result.data.supplierRates)){localStorage.setItem(SUPPLIERRATES_KEY,JSON.stringify(result.data.supplierRates));loadSupplierRates()}
   localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(CKEY,JSON.stringify(cats));
-  cloudReady=true;render();cloudStatus(`Connected · ${items.length} items loaded from GitHub`);
+  cloudSha=result.sha;cloudPending=null;cloudConflict=false;cloudReady=true;
+  cloudSyncedSignature=cloudSignature(cloudPayload());
+  cloudConnecting=false;
+  render();
+  if(!cloudPending)cloudStatus(`Connected · ${items.length} items loaded from GitHub`);
  }catch(e){cloudReady=false;cloudStatus(e.message,true)}
+ finally{cloudConnecting=false}
 }
 async function cloudPublish(){
  const endpoint=$('cloudEndpoint').value.trim(),key=$('cloudKey').value;
  if(!endpoint||!key){cloudStatus('Enter the Worker URL and admin key.',true);return}
  if(!confirm('Publish this browser’s current items and categories to GitHub? This will replace the cloud data file.'))return;
- localStorage.setItem(CLOUD_ENDPOINT_KEY,endpoint);sessionStorage.setItem('kamal_stock_cloud_admin_key',key);
- cloudStatus('Publishing local data to GitHub…');
- try{await cloudRequest('PUT',{data:{version:3,updated:new Date().toISOString(),items,categories:cats,supplierRates:supplierRateData()}});
-  cloudReady=true;cloudStatus(`Published · ${items.length} items saved to GitHub`);
+ if(cloudConnecting||cloudInFlight){cloudStatus('A cloud operation is already in progress.');return}
+ localStorage.setItem(CLOUD_ENDPOINT_KEY,endpoint);sessionStorage.setItem(CLOUD_ADMIN_KEY,key);
+ cloudConnecting=true;cloudStatus('Publishing local data to GitHub…');
+ const startingRevision=localMutationRevision,payload=cloudPayload(),signature=cloudSignature(payload);
+ try{
+  let expectedSha=null;
+  try{const current=await cloudRequest('GET');expectedSha=current.sha||null}
+  catch(e){if(e.status!==404)throw e}
+  const result=await cloudWriteWithRetry(payload,expectedSha);
+  cloudSha=result.sha;cloudSyncedSignature=signature;cloudReady=true;cloudConflict=false;
+  if(startingRevision===localMutationRevision){cloudPending=null;cloudStatus(`Synced · ${payload.items.length} items saved to GitHub`)}
  }catch(e){cloudStatus(e.message,true)}
+ finally{cloudConnecting=false;if(cloudReady&&startingRevision!==localMutationRevision)queueCloudSave()}
 }
 async function cloudSyncNow(){
  if(!cloudReady){await cloudConnect();return}
- cloudStatus('Syncing…');
- try{const result=await cloudRequest('PUT',{data:{version:3,updated:new Date().toISOString(),items,categories:cats,supplierRates:supplierRateData()}});
- cloudStatus(`Synced · ${items.length} items saved to GitHub`);
- }catch(e){cloudStatus(e.message,true)}
+ if(cloudConflict){cloudStatus('Cloud data changed elsewhere. Load cloud data before syncing again.',true);return}
+ if(!cloudPending)queueCloudSave();
+ clearTimeout(cloudTimer);cloudTimer=null;
+ await flushCloudSave();
 }
 function queueCloudSave(){
- if(!cloudReady||!cloudEndpoint()||!cloudAdminKey())return;
- cloudLastLocalChange=Date.now();cloudStatus('Local change pending cloud sync…');
+ if(!cloudReady||cloudConnecting||cloudConflict||!cloudEndpoint()||!cloudAdminKey())return;
+ try{
+  const payload=cloudPayload(),signature=cloudSignature(payload);
+  cloudPending={payload,signature,revision:++cloudRevision};
+  if(signature===cloudSyncedSignature&&!cloudInFlight){
+   clearTimeout(cloudTimer);cloudTimer=null;cloudPending=null;cloudStatus('Synced');return;
+  }
+ }catch(e){cloudStatus('Local changes pending · '+e.message,true);return}
+ cloudStatus('Local changes pending');
  clearTimeout(cloudTimer);
- cloudTimer=setTimeout(async()=>{
-  if(cloudBusy)return;
-  cloudBusy=true;const changeAt=cloudLastLocalChange;
+ cloudTimer=setTimeout(()=>{cloudTimer=null;flushCloudSave()},1200);
+}
+async function flushCloudSave(){
+ if(!cloudReady||cloudConnecting||cloudConflict)return;
+ if(cloudInFlight)return cloudInFlight;
+ if(!cloudPending)queueCloudSave();
+ const pending=cloudPending;
+ if(!pending)return;
+ if(pending.signature===cloudSyncedSignature){cloudPending=null;cloudStatus('Synced');return}
+ cloudStatus('Saving…');
+ let writeCompleted=false;
+ const task=(async()=>{
   try{
-   await cloudRequest('PUT',{data:{version:3,updated:new Date().toISOString(),items,categories:cats,supplierRates:supplierRateData()}});
-   if(changeAt===cloudLastLocalChange)cloudStatus(`Synced · ${items.length} items saved to GitHub`);
-  }catch(e){cloudStatus('Cloud sync failed: '+e.message,true)}
-  finally{cloudBusy=false}
- },1200);
+   const result=await cloudWriteWithRetry(pending.payload,cloudSha);
+   writeCompleted=true;
+   cloudSha=result.sha;cloudSyncedSignature=pending.signature;
+   if(cloudPending&&cloudPending.signature===pending.signature)cloudPending=null;
+   cloudStatus(`Synced · ${pending.payload.items.length} items saved to GitHub`);
+  }catch(e){
+   if(e.status===409)cloudConflict=true;
+   else if(!e.status||e.status===429||e.status>=500)cloudSyncedSignature=null;
+   cloudStatus(`Sync failed: ${e.message}`,true);
+  }finally{
+   cloudInFlight=null;
+   if(cloudConflict)return;
+   if(cloudPending&&cloudPending.revision>pending.revision&&(!writeCompleted||cloudPending.signature!==cloudSyncedSignature)){
+    clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudTimer=null;flushCloudSave()},0);
+   }else if(writeCompleted&&cloudPending&&cloudPending.signature===cloudSyncedSignature){
+    cloudPending=null;cloudStatus('Synced');
+   }
+  }
+ })();
+ cloudInFlight=task;
+ return task;
 }
 function initCloudSettings(){
  const endpoint=localStorage.getItem(CLOUD_ENDPOINT_KEY)||'';
  if($('cloudEndpoint'))$('cloudEndpoint').value=endpoint;
  if(endpoint&&sessionStorage.getItem('kamal_stock_cloud_admin_key')){
-  $('cloudKey').value=sessionStorage.getItem('kamal_stock_cloud_admin_key');
+  $('cloudKey').value=sessionStorage.getItem(CLOUD_ADMIN_KEY);
   cloudConnect();
  }
 }
